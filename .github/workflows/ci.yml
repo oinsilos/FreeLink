@@ -88,10 +88,15 @@ jobs:
         run: flutter build ${{ matrix.platform }} --debug
       - name: Android JVM 凭据格式测试
         if: matrix.platform == 'apk'
-        run: android/gradlew :app:testDebugUnitTest
+        run: android/gradlew -p android :app:testDebugUnitTest
       - name: Android Keystore JVM cipher tests
         if: matrix.platform == 'apk'
-        run: android/gradlew :app:connectedDebugAndroidTest
+        run: android/gradlew -p android :app:connectedDebugAndroidTest
       - uses: actions/upload-artifact@v4
         with:
           name: freelink-${{ matrix.platform }}-debug
+          path: |
+            build/windows/x64/runner/Debug/
+            build/linux/x64/debug/bundle/
+            build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
