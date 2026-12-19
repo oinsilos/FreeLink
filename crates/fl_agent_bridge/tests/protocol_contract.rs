@@ -1,8 +1,8 @@
 use std::time::Duration;
 
 use fl_agent_bridge::{
-    AgentBridge, AgentEvent, BridgeState, ConfirmPolicy, FreefallEvent, WebSocketTransport,
-    decode_event, mem_pair,
+    AgentBridge, AgentEvent, BridgeState, ConfirmPolicy, FreefallEvent, TaskState,
+    WebSocketTransport, decode_event, mem_pair,
 };
 use serde_json::json;
 
@@ -211,6 +211,65 @@ fn rejects_client_to_brain_event_at_bridge_input() {
     .expect_err("client-to-brain event must not be accepted as brain input");
 
     assert!(error.to_string().contains("direction"));
+}
+#[test]
+fn task_updated_maps_wire_state_to_agent_event() {
+    let event = decode_event(&json!({
+        "type": "task.updated",
+        "id": "event-1",
+        "session": "session-1",
+        "ts": 1.5,
+        "data": {"task_id": "task-1", "state": "active", "title": "Demo"}
+    }))
+    .expect("task.updated should decode");
+
+    assert_eq!(
+        event,
+        FreefallEvent::TaskUpdated {
+            task_id: "task-1".into(),
+            state: TaskState::Active,
+            title: "Demo".into()
+        }
+    );
+}
+
+#[test]
+fn unknown_task_state_is_rejected() {
+    let error = decode_event(&json!({
+        "type": "task.updated",
+        "id": "event-1",
+        "session": "session-1",
+        "ts": 1.5,
+        "data": {"task_id": "task-1", "state": "running", "title": "Demo"}
+    }))
+    .expect_err("unknown task state must be rejected");
+
+    assert!(error.to_string().contains("invalid envelope"));
+}
+
+#[test]
+fn confirm_request_over_transport_is_denied() {
+    let (bridge_side, mut brain_side) = mem_pair();
+    let mut bridge = AgentBridge::with_transport(bridge_side);
+    bridge.start().unwrap();
+    brain_side.recv(Duration::from_millis(10)).unwrap();
+    brain_side.send_text(r#"{"type":"session.created","id":"e1","session":"s1","ts":0,"data":{"session_id":"s1"}}"#.into()).unwrap();
+    bridge.poll(Duration::from_millis(10)).unwrap();
+    brain_side.send_text(r#"{"type":"confirm.request","id":"e2","session":"s1","ts":0,"data":{"confirm_id":"c1","cmd_id":"cmd1"}}"#.into()).unwrap();
+
+    assert_eq!(
+        bridge.poll(Duration::from_millis(10)).unwrap(),
+        Some(AgentEvent::ConfirmationDenied {
+            confirm_id: "c1".into()
+        })
+    );
+    assert!(
+        brain_side
+            .recv(Duration::from_millis(10))
+            .unwrap()
+            .unwrap()
+            .contains("\"approved\":false")
+    );
 }
 #[test]
 fn bridge_reports_handshake_timeout() {

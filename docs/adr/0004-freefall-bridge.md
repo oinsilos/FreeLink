@@ -41,7 +41,7 @@ FreeLink 第一版 `fl_agent_bridge` 只实现可测试的 Freefall dry-run 协�
 
 Windows 本地 bridge 契约测试 17 项通过：默认 dry-run/Deny、握手状态转换、dry-run 计划与结果、confirm 自动拒绝、幂等 stop 并拒绝迟到命令、cancel 阻止迟到命令、严格 envelope/payload 解码、错误方向拒绝、内存传输 FIFO/关闭/超时、bridge pump handshake/命令回传/stop 后传输关闭，以及真实 loopback WebSocket 文本双向交换和非 loopback 拒绝。workspace fmt、Clippy `-D warnings` 和 tests 通过。
 
-生命周期错误已细化：接收 deadline 返回 `BridgeError::Timeout` 并保留当前状态；文本不是 JSON 或违反严格事件 schema 返回 `BridgeError::Protocol`；对端关闭/传输关闭返回 `BridgeError::Disconnected` 并将 bridge 置为 `Stopped`。新增 3 项契约测试覆盖 handshake timeout、malformed event 和 peer close。
+已增加任务/UI 事件映射：`task.updated` 严格接受 `queued|active|done|stopped`，映射为 FreeLink `TaskState`；未知状态拒绝。收到 `confirm.request` 时保持 Deny，产生 `ConfirmationDenied`，并通过 transport 回发 `confirm.reply` 且 `approved=false`。当前 bridge 契约测试 23 项通过。
 
-这些测试不证明真实 Freefall brain 可启动、进程崩溃可回收、Linux/Android agent 可用，也不证明真实输入或屏幕能力。
+生命周期错误已细化：接收 deadline 返回 `BridgeError::Timeout` 并保留当前状态；文本不是 JSON 或违反严格事件 schema 返回 `BridgeError::Protocol`；对端关闭/传输关闭返回 `BridgeError::Disconnected` 并将 bridge 置为 `Stopped`。
 进入真实 brain IPC 前必须补充：握手超时、断开与 malformed event、进程生命周期、stop/cancel drain、事件顺序和日志脱敏测试。当前 loopback WebSocket 只证明 FreeLink transport 与测试 server 的互操作，不证明官方 Freefall brain 可启动或协议全量互操作。任何真实输入都必须先有显式 UI consent；默认拒绝策略不得通过环境变量、命令行或隐藏配置绕过。

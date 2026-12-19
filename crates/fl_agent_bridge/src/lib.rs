@@ -28,6 +28,13 @@ pub struct OutboundEvent {
     pub data: Value,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TaskState {
+    Queued,
+    Active,
+    Done,
+    Stopped,
+}
 #[derive(Debug, Clone, PartialEq)]
 pub enum FreefallEvent {
     SessionCreated {
@@ -40,6 +47,11 @@ pub enum FreefallEvent {
     ConfirmRequest {
         confirm_id: String,
         command_id: String,
+    },
+    TaskUpdated {
+        task_id: String,
+        state: TaskState,
+        title: String,
     },
 }
 
@@ -54,6 +66,11 @@ pub enum AgentEvent {
     },
     ConfirmationDenied {
         confirm_id: String,
+    },
+    TaskUpdated {
+        task_id: String,
+        state: TaskState,
+        title: String,
     },
 }
 
@@ -112,9 +129,37 @@ struct CommandsPayload {
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
+struct TaskUpdatedPayload {
+    task_id: String,
+    state: TaskStateWire,
+    title: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum TaskStateWire {
+    Queued,
+    Active,
+    Done,
+    Stopped,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct ConfirmRequestPayload {
     confirm_id: String,
     cmd_id: String,
+}
+
+impl From<TaskStateWire> for TaskState {
+    fn from(state: TaskStateWire) -> Self {
+        match state {
+            TaskStateWire::Queued => Self::Queued,
+            TaskStateWire::Active => Self::Active,
+            TaskStateWire::Done => Self::Done,
+            TaskStateWire::Stopped => Self::Stopped,
+        }
+    }
 }
 
 pub fn decode_event(value: &Value) -> Result<FreefallEvent, ProtocolError> {
@@ -135,6 +180,14 @@ pub fn decode_event(value: &Value) -> Result<FreefallEvent, ProtocolError> {
             Ok(FreefallEvent::ConfirmRequest {
                 confirm_id: payload.confirm_id,
                 command_id: payload.cmd_id,
+            })
+        }
+        "task.updated" => {
+            let payload: TaskUpdatedPayload = serde_json::from_value(envelope.data)?;
+            Ok(FreefallEvent::TaskUpdated {
+                task_id: payload.task_id,
+                state: payload.state.into(),
+                title: payload.title,
             })
         }
         "input.text.append" | "computer.command.results" | "confirm.reply" => {
@@ -259,6 +312,15 @@ impl AgentBridge {
                 });
                 Ok(Some(AgentEvent::ConfirmationDenied { confirm_id }))
             }
+            FreefallEvent::TaskUpdated {
+                task_id,
+                state,
+                title,
+            } => Ok(Some(AgentEvent::TaskUpdated {
+                task_id,
+                state,
+                title,
+            })),
         }
     }
 
