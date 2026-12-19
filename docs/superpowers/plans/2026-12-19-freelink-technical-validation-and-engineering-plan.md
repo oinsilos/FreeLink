@@ -330,5 +330,6 @@ Windows/Linux runner 执行 Rust fmt/clippy/test、Flutter analyze/test/integrat
 
 - 覆盖设计的设备/会话/任务、RustDesk 传输、Freefall Agent、配对与安全门、文件、连接/Hub、Flutter bridge、凭据/审计、平台能力及发布许可。
 - 明确标出所有未验证项；没有把 HEAD、浅克隆、README 功能描述当作真实 build/test 结果。
-- Sharkode 来源与许可已核实；Flutter/Windows 工具链与本地骨架构建已通过。首阶段继续验证 RustDesk 关键 crate、桥接与真实运行能力，并等待首次 CI 结果；避免把骨架成功等同于完整业务实现。
+Task 5 的 FRB 2.13.0 版本与 feature 配置已落地，Windows bridge round-trip / build、Android Rust ARM64 库交叉编译与本地分析通过；真实 CI 首次发现 Linux/APK 测试隔离进程未加载 Rust 动态库。之后补充 CI 先构建 native library，并验证锁定 codegen 可再生绑定无差异；该修复的 Windows/Linux/APK 云端结果仍待验收。完整产品实现继续以 RustDesk 独立构建边界、Freefall dry-run IPC、会话与数据/凭据模型为后续门槛，不把 FRB 空接口当作远控完成。
+
 - 上游 commit 是核查时记录的观测基线，正式实施时须重新解析远端并固定新 SHA。
