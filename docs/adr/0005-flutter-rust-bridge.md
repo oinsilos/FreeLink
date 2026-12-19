@@ -11,12 +11,18 @@ FreeLink 使用 `flutter_rust_bridge` 2.13.0。Rust core 对 Flutter 只暴露 F
 
 `SessionManager` 创建带 `id` 和 `peer_id` 的会话；`Session` 能启动任务；`EventSubscription` 提供非阻塞 `try_next`；`SessionManager::publish` 广播 `SessionEvent`；`cancel_task` 首次取消返回 true、重复取消返回 false，并发布唯一 `TaskCancelled` 事件。`SessionSnapshot` 的 JSON 字段固定为 `id`、`peer_id`、`state`、`tasks`，测试锁定字段顺序和值。
 
+## 已实现 API
+
+FRB 生成的窄 API 现在包含：`coreVersion()`、`createSessionSnapshot(peerId)`、`cancelTaskPreview()`。其中后两个函数在 Rust 内部创建会话/任务并返回稳定 snapshot 或取消结果；Dart 不接触 `SessionManager`、锁、订阅队列或 RustDesk/Freefall 类型。
+
+Flutter widget test 使用 `RustLib.initMock` 验证 Dart → 生成 API → Rust API 形状；现有 `core_bridge_test.dart` 在先构建 native library 后使用真实 `RustLib.init()` 验证 `coreVersion()`。
 ## 已验证
 
 - FRB `2.13.0` 已在 Cargo/pubspec 和生成配置中锁定，`dart-opaque` 保持启用。
 - `freelink_core` 会话模型测试 3 项通过。
 - workspace Clippy `-D warnings`、Rust 全量 tests 通过。
 
+
 ## 未完成门槛
 
-仍需把会话 DTO 暴露到生成的 Dart API，调用 `RustLib.init()` 后在 Flutter 页面展示版本/会话状态，并用 Flutter integration/widget tests 验证 Rust 返回值、事件订阅和取消任务。不得手工修改生成 Dart 文件；修改 Rust API 后应重新运行 FRB codegen 并检查生成差异。
+仍需在真实 Flutter `main()` 中调用 `RustLib.init()` 后展示版本/会话状态，并用 Flutter integration/widget tests 验证 Rust 返回值、事件订阅和取消任务。不得手工修改生成 Dart 文件；修改 Rust API 后应重新运行 FRB codegen 并检查生成差异。

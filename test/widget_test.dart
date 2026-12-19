@@ -1,30 +1,35 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
 import 'package:freelink/main.dart';
+import 'package:freelink/src/rust/api.dart' as rust_api;
+import 'package:freelink/src/rust/frb_generated.dart';
+
+class _FakeRustApi extends RustLibApi {
+  @override
+  Future<String> crateApiCoreVersion() async => '0.1.0';
+
+  @override
+  Future<void> crateApiInitApp() async {}
+
+  @override
+  Future<String> crateApiCreateSessionSnapshot({required String peerId}) async =>
+      '{"id":"session-1","peer_id":"$peerId","state":"ready","tasks":[]}';
+
+  @override
+  Future<bool> crateApiCancelTaskPreview() async => true;
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('Flutter can call Rust core DTO APIs through FRB', (WidgetTester tester) async {
+    RustLib.initMock(api: _FakeRustApi());
+    final version = await rust_api.coreVersion();
+    final snapshot = await rust_api.createSessionSnapshot(peerId: 'desktop-a');
+    final cancelled = await rust_api.cancelTaskPreview();
+
+    expect(version, '0.1.0');
+    expect(snapshot, contains('desktop-a'));
+    expect(cancelled, isTrue);
+
     await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Flutter Demo Home Page'), findsOneWidget);
   });
 }

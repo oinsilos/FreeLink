@@ -12,8 +12,22 @@ pub fn core_version() -> String {
     env!("CARGO_PKG_VERSION").to_owned()
 }
 
+pub fn create_session_snapshot(peer_id: String) -> String {
+    let mut manager = SessionManager::new();
+    let session = manager.create_session(peer_id);
+    serde_json::to_string(&session.snapshot()).expect("session snapshot is serializable")
+}
+
+pub fn cancel_task_preview() -> bool {
+    let mut manager = SessionManager::new();
+    let session = manager.create_session("preview".into());
+    let task = session.start_task("preview".into()).expect("preview task should start");
+    manager.cancel_task(session.id(), task).expect("preview task should cancel")
+}
+
 pub type TaskId = u64;
 
+#[flutter_rust_bridge::frb(ignore)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum TaskState {
@@ -23,11 +37,13 @@ pub enum TaskState {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[flutter_rust_bridge::frb(ignore)]
 pub enum SessionEvent {
     Ready,
     TaskCancelled { task_id: TaskId },
 }
 
+#[flutter_rust_bridge::frb(ignore)]
 #[derive(Debug, Clone, Serialize)]
 pub struct SessionSnapshot {
     pub id: String,
@@ -36,6 +52,7 @@ pub struct SessionSnapshot {
     pub tasks: Vec<TaskSnapshot>,
 }
 
+#[flutter_rust_bridge::frb(ignore)]
 #[derive(Debug, Clone, Serialize)]
 pub struct TaskSnapshot {
     pub id: TaskId,
@@ -43,6 +60,7 @@ pub struct TaskSnapshot {
     pub state: TaskState,
 }
 
+#[flutter_rust_bridge::frb(ignore)]
 #[derive(Debug, Clone)]
 pub struct Session {
     id: String,
@@ -92,6 +110,7 @@ pub enum CoreError {
     TaskNotFound,
 }
 
+#[flutter_rust_bridge::frb(ignore)]
 #[derive(Debug, Clone)]
 pub struct EventSubscription {
     queue: Arc<Mutex<VecDeque<SessionEvent>>>,
@@ -103,6 +122,7 @@ impl EventSubscription {
     }
 }
 
+#[flutter_rust_bridge::frb(ignore)]
 pub struct SessionManager {
     sessions: HashMap<String, Session>,
     subscriptions: HashMap<String, Vec<Arc<Mutex<VecDeque<SessionEvent>>>>>,

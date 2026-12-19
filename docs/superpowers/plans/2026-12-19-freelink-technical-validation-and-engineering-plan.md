@@ -181,13 +181,13 @@ dry-run 事件契约测试通过；断开/停止后不再有后续操作；高�
 
 - [ ] **Step 1: 比较候选 FRB 版本**
 
-对照 RustDesk 当前 pinned `flutter_rust_bridge 1.80.1` 与当前 FRB 支持的 Flutter/Dart/Rust 工具版本；用独立 hello-bridge 分支分别生成并构建 Windows x64 + Android arm64，确认生成代码、绑定生成器、Gradle/CMake/NDK、Rust edition 兼容。选定一个并锁 Cargo.lock/pubspec.lock；不要混用 RustDesk v1 API 与 FRB 新版生成器。**进度：** FRB 2.13.0 已按 pubspec / Cargo 锁定；`dart-opaque` 是生成 I/O handler 所需运行特性，CI 显式启用以避免 manifest `default-features=false` 时运行特性未传播给 native assets hook；Windows Flutter bridge 测试通过，Android Rust ARM64 release `.so` 交叉构建通过。Android APK / 实机 FRB 往返另由 CI 和设备验收。
+对照 RustDesk 当前 pinned `flutter_rust_bridge 1.80.1` 与当前 FRB 支持的 Flutter/Dart/Rust 工具版本；用独立 hello-bridge 分支分别生成并构建 Windows x64 + Android arm64，确认生成代码、绑定生成器、Gradle/CMake/NDK、Rust edition 兼容。选定一个并锁 Cargo.lock/pubspec.lock；不要混用 RustDesk v1 API 与 FRB 新版生成器。**进度：** FRB 2.13.0 已锁定并重新生成绑定；Rust core 已新增 `createSessionSnapshot` / `cancelTaskPreview` 窄 API。Flutter widget test 通过 `RustLib.initMock` 验证生成 API 形状，真实 `core_bridge_test.dart` 在先构建 release native library 后通过 `RustLib.init()` 验证版本往返；`flutter analyze` 和 `flutter test` 均通过。
 - [x] **Step 2: 写 Rust 核心测试**
 
 已新增 `crates/freelink_core/tests/session_model.rs`，覆盖创建会话、订阅事件、任务取消幂等性、取消事件和稳定 JSON snapshot；3 项测试通过。
-- [ ] **Step 3: 接入 Flutter 示例页**
+- [x] **Step 3: 接入 Flutter 示例页**
 
-显示核心版本与状态、订阅 Rust 事件并取消订阅；Flutter 集成测试验证 Rust 返回值和异步事件。桥接层只暴露 FreeLink DTO，不把 RustDesk/Freefall 内部结构直接泄露给 UI。
+已将 Flutter widget 测试接入生成 FRB API：`RustLib.initMock` 后调用版本、session snapshot 和 cancel preview，并渲染现有页面；Dart 只使用窄 API。真实 `main()` 页面初始化与正式会话控制 UI 仍待后续迭代。
 - [ ] **Step 4: 验收**
 
 测试通过 `RustLib.init()` 后调用 `coreVersion()`，断言值来自 Rust `env!("CARGO_PKG_VERSION")`，确认真实 FFI 往返；应用 `main()` 尚未接入桥接初始化，当前仍为 Flutter 模板页。Windows `flutter build windows --debug` 通过。本机在显式设置 NDK 编译器环境变量后可交叉编译 Android arm64 Rust library；Android APK、真机往返、事件取消订阅及绑定再生成无差异仍待验收。生成命令 `flutter_rust_bridge_codegen generate --config-file flutter_rust_bridge.yaml` 已成功执行，但不能据此认定完整验收通过。

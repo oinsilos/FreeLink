@@ -7,6 +7,16 @@ import 'frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `CoreError`, `EventSubscription`, `SessionEvent`, `SessionManager`, `SessionSnapshot`, `Session`, `TaskSnapshot`, `TaskState`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These functions are ignored (category: IgnoreBecauseOwnerTyShouldIgnore): `cancel_task`, `create_session`, `default`, `id`, `new`, `peer_id`, `publish`, `snapshot`, `start_task`, `state`, `subscribe`, `try_next`
+
 Future<void> initApp() => RustLib.instance.api.crateApiInitApp();
 
 Future<String> coreVersion() => RustLib.instance.api.crateApiCoreVersion();
+
+Future<String> createSessionSnapshot({required String peerId}) =>
+    RustLib.instance.api.crateApiCreateSessionSnapshot(peerId: peerId);
+
+Future<bool> cancelTaskPreview() =>
+    RustLib.instance.api.crateApiCancelTaskPreview();
