@@ -67,9 +67,11 @@ void main() {
     expect(blob[33], 1);
     expect(blob[34], 12);
     final diskValues = <String>[];
-    for (final entity in await root.list(recursive: true, followLinks: false)) {
-      if (entity is File)
+    for (final entity
+        in await root.list(recursive: true, followLinks: false).toList()) {
+      if (entity is File) {
         diskValues.add(base64Encode(await entity.readAsBytes()));
+      }
     }
     expect(diskValues, isNot(contains(base64Encode(value))));
     final replacement = Uint8List.fromList([0, 255, 17]);
