@@ -107,6 +107,65 @@ fn invalid_snapshot_preserves_existing_state() {
 }
 
 #[test]
+fn snapshot_rejects_sessions_with_missing_devices() {
+    let mut store = Store::new();
+    let mut snapshot = store.snapshot_json().unwrap();
+    snapshot["sessions"] = serde_json::json!([{
+        "id": "session-missing",
+        "device_id": "device-missing"
+    }]);
+    assert_eq!(
+        store.load_snapshot(snapshot),
+        Err(StoreError::InvalidSnapshot)
+    );
+}
+
+#[test]
+fn snapshot_rejects_tasks_with_missing_sessions() {
+    let mut store = Store::new();
+    let mut snapshot = store.snapshot_json().unwrap();
+    snapshot["tasks"] = serde_json::json!([{
+        "id": "task-orphan",
+        "session_id": "session-missing",
+        "title": "orphan"
+    }]);
+    assert_eq!(
+        store.load_snapshot(snapshot),
+        Err(StoreError::InvalidSnapshot)
+    );
+}
+
+#[test]
+fn snapshot_rejects_audits_with_missing_sessions() {
+    let mut store = Store::new();
+    let mut snapshot = store.snapshot_json().unwrap();
+    snapshot["audit_events"] = serde_json::json!([{
+        "id": "audit-orphan",
+        "session_id": "session-missing",
+        "kind": "task.created",
+        "provider": null,
+        "redacted": false
+    }]);
+    assert_eq!(
+        store.load_snapshot(snapshot),
+        Err(StoreError::InvalidSnapshot)
+    );
+}
+
+#[test]
+fn snapshot_rejects_path_observations_with_missing_tasks() {
+    let mut store = Store::new();
+    let mut snapshot = store.snapshot_json().unwrap();
+    snapshot["path_observations"] = serde_json::json!([{
+        "task_id": "task-missing", "started_at": 100, "stopped_at": 200, "paths": []
+    }]);
+    assert_eq!(
+        store.load_snapshot(snapshot),
+        Err(StoreError::InvalidSnapshot)
+    );
+}
+
+#[test]
 fn snapshot_rejects_duplicate_entity_ids() {
     let mut store = Store::new();
     let mut snapshot = store.snapshot_json().unwrap();

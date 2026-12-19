@@ -128,6 +128,25 @@ impl Store {
         for observation in entities.path_observations {
             restored.record_path_observation(observation)?;
         }
+        if restored
+            .sessions
+            .values()
+            .any(|session| !restored.devices.contains_key(&session.device_id))
+            || restored
+                .tasks
+                .values()
+                .any(|task| !restored.sessions.contains_key(&task.session_id))
+            || restored
+                .audits
+                .iter()
+                .any(|audit| !restored.sessions.contains_key(&audit.session_id))
+            || restored
+                .path_observations
+                .iter()
+                .any(|observation| !restored.tasks.contains_key(&observation.task_id))
+        {
+            return Err(StoreError::InvalidSnapshot);
+        }
         *self = restored;
         Ok(())
     }
