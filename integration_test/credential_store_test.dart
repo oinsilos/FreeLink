@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
@@ -24,12 +23,9 @@ void main() {
     expect(Platform.isAndroid, isTrue);
     final store = AndroidCredentialStore();
     if (phase == 'write') {
-      try {
-        await store.put(restartKey, restartValue);
-        expect(await store.get(restartKey), orderedEquals(restartValue));
-      } finally {
-        await store.delete(restartKey);
-      }
+      await store.put(restartKey, restartValue);
+      expect(await store.get(restartKey), orderedEquals(restartValue));
+      await _expectSecureEnvelope(restartKey, restartValue);
       return;
     }
     if (phase == 'read') {
@@ -42,9 +38,8 @@ void main() {
     }
     final key = 'integration-${DateTime.now().microsecondsSinceEpoch}';
     addTearDown(() async => store.delete(key));
-    final random = Random.secure();
     final value = Uint8List.fromList(
-      List.generate(96, (_) => random.nextInt(256)),
+      List.generate(96, (i) => (i * 17 + 91) % 256),
     );
     await expectLater(
       store.get(key),
@@ -58,26 +53,30 @@ void main() {
     );
     await store.put(key, value);
     expect(await store.get(key), orderedEquals(value));
-    final root = await getApplicationSupportDirectory();
-    final digest = sha256.convert(utf8.encode(key));
-    final record = File('${root.path}/credentials/$digest.credential');
-    final blob = await record.readAsBytes();
-    expect(blob[0], 1);
-    expect(blob.sublist(1, 33), orderedEquals(digest.bytes));
-    expect(blob[33], 1);
-    expect(blob[34], 12);
-    final diskValues = <String>[];
-    for (final entity
-        in await root.list(recursive: true, followLinks: false).toList()) {
-      if (entity is File) {
-        diskValues.add(base64Encode(await entity.readAsBytes()));
-      }
-    }
-    expect(diskValues, isNot(contains(base64Encode(value))));
+    await _expectSecureEnvelope(key, value);
     final replacement = Uint8List.fromList([0, 255, 17]);
     await store.put(key, replacement);
     expect(await AndroidCredentialStore().get(key), orderedEquals(replacement));
     expect(await store.delete(key), isTrue);
     expect(await store.delete(key), isFalse);
   });
+}
+
+Future<void> _expectSecureEnvelope(String key, Uint8List value) async {
+  final root = await getApplicationSupportDirectory();
+  final digest = sha256.convert(utf8.encode(key));
+  final record = File('${root.path}/credentials/$digest.credential');
+  final blob = await record.readAsBytes();
+  expect(blob[0], 1);
+  expect(blob.sublist(1, 33), orderedEquals(digest.bytes));
+  expect(blob[33], 1);
+  expect(blob[34], 12);
+  final diskValues = <String>[];
+  for (final entity
+      in await root.list(recursive: true, followLinks: false).toList()) {
+    if (entity is File) {
+      diskValues.add(base64Encode(await entity.readAsBytes()));
+    }
+  }
+  expect(diskValues, isNot(contains(base64Encode(value))));
 }

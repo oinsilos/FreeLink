@@ -89,9 +89,17 @@ jobs:
       - name: Android JVM 凭据格式测试
         if: matrix.platform == 'apk'
         run: android/gradlew -p android :app:testDebugUnitTest
-      - name: Android Keystore JVM cipher tests
+      - name: Android instrumentation 与进程重启集成测试
         if: matrix.platform == 'apk'
-        run: android/gradlew -p android :app:connectedDebugAndroidTest
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          script: |
+            android/gradlew -p android :app:connectedDebugAndroidTest
+            flutter test integration_test/credential_store_test.dart --dart-define=CREDENTIAL_TEST_PHASE=write
+            adb shell am force-stop dev.freelink.freelink
+            flutter test integration_test/credential_store_test.dart --dart-define=CREDENTIAL_TEST_PHASE=read
       - uses: actions/upload-artifact@v4
         with:
           name: freelink-${{ matrix.platform }}-debug
