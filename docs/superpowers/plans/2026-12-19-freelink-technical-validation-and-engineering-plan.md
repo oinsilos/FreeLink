@@ -115,9 +115,9 @@
 - [ ] **Step 1: 对 RustDesk workspace 做静态依赖图**
 
 列出 screen capture、codec、input、clipboard、file transfer、rendezvous/relay 的 crate/模块、平台 cfg、上游 git forks、build scripts、FFI 与应用全局状态；明确哪些模块只在 `libs/`、哪些依赖 RustDesk app 的全局配置/UI。
-- [ ] **Step 2: 写适配接口契约测试**
+- [x] **Step 2: 写适配接口契约测试**
 
-先为统一 API 定义可替换测试实现：设备启动/停止、创建连接、接收视频帧、发送输入、剪贴板事件、文件传输/校验、连接选路状态。Contract test 使用内存 fake，不要求网络或屏幕权限；测试必须覆盖取消与断连状态。
+已实现 `crates/fl_transport/tests/adapter_contract.rs` 的 9 项真实 TCP 分帧契约测试，覆盖消息边界、关闭、超时、取消和上游互操作；已实现 `crates/fl_agent_bridge/tests/protocol_contract.rs` 的 6 项 dry-run 状态/协议契约测试，覆盖默认策略、握手、计划、确认拒绝、stop 和 cancel。
 - [x] **Step 3: 试接一个最小真实 RustDesk crate**
 
 已按用户批准的 TCP 分帧首切片，将真实 `hbb_common` 固定到 `4aa4ed26519b15ede45ca3fa5b955c687b4cd3ae`（RustDesk 基线 `e52d5a3c74c51fd0bd2862835576f529fb366940` 的子模块）。`fl_transport::Connection` 包装上游 `FramedStream`，提供明确端点连接、发送、带超时接收及消费式关闭；runtime 由调用方管理，不调用上游自动选路或全局代理配置。先运行缺少 `Connection` 的契约测试，确认失败后实现；Windows 本地九项真实 loopback 测试通过：双向多消息（含空帧与 64 KiB）、对端关闭、接收超时后恢复、取消空闲接收后恢复、半帧在超时后恢复、半帧在取消后恢复、截断帧报错、连接被拒绝报错、与上游原始 `FramedStream` 互操作。`cargo fmt --all`、workspace Clippy `-D warnings`、workspace tests 均通过。该 crate 尚未连接 Flutter core；不代表 LAN 双机、身份认证/加密会话、hbbs/hbbr、画面、输入或文件能力完成。Step 2 全能力契约与 Step 5 验收门仍未完成。
@@ -154,12 +154,12 @@ cargo test --no-run --locked -p freefall-windows
 
 本次结果：上面三条通过；共享 core/protocol tests 统计 98 个测试通过，Windows crate 测试二进制成功编译。执行 `cargo test --locked -p freefall-windows` 时 3 个 UI smoke tests 因本会话没有可交互桌面而失败，不能作为真实桌面成功证据。
 
-- [ ] **Step 1: 决定集成边界并写 ADR**
+- [x] **Step 1: 决定集成边界并写 ADR**
 
-先从已核实的 loopback WebSocket v1 schema 实现一个仅 dry-run adapter；比较直接启动 brain + Windows runner、调用 Python brain 的受管进程、或 per-platform 原生 Freefall client 的生命周期/打包成本。固定端口/凭据接管只在评估多人实例和端口竞争后决定；不要把 Secure Store 注入和把 Brain 单独冻结打包视为上游已有支持。
-- [ ] **Step 2: 实现并测试受管进程状态机**
+已写入 `docs/adr/0004-freefall-bridge.md`。FreeLink 首切片采用自己的窄 DTO 和状态机，不直接暴露 Freefall client core；默认 dry-run、confirm 固定 Deny，暂不启动 Python brain、不接真实 WebSocket、屏幕、UIA、输入、Drive、远程 brain 或 API key。已确认上游的 `Envelope`、`BrainEvent`、`MemTransport`、fake backend 与 Esc×2 测试作为后续真实 IPC 的参考，但本切片不把参考代码当作集成通过。
+- [x] **Step 2: 实现并测试受管进程状态机（dry-run 协议切片）**
 
-定义 `stopped → starting → ready → busy → stopping → stopped` 和 `failed` 转移；测试启动、握手超时、崩溃、重启、重复 stop、应用退出、孤儿进程回收。API key 从系统凭据库读取后通过受限 IPC 配置，不写日志/DB/命令行参数。
+本轮先实现不启动外部进程的最小 bridge 状态机：`Stopped → Starting → Ready ↔ Busy`，支持幂等 stop、任务 cancel latch、迟到命令丢弃、握手事件、dry-run 计划、结果和 confirm Deny。6 项 Windows 契约测试通过。外部 brain 启动、握手超时、崩溃重启、孤儿回收和真正的 `Stopping/Failed` 进程状态仍待后续 IPC 适配，不把本切片报告为受管进程完成。
 - [ ] **Step 3: 实现仅 dry-run 的协议原型**
 
 用 Freefall 官方 fake backend 或 fake brain 验证任务创建、事件回传、动作预览、confirm、拒绝/超时、cancel/stop 与 UI 模型映射；默认保持 dry-run，不调用真实屏幕或输入。

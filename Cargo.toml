@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/freelink_core", "crates/fl_transport"]
+members = ["crates/freelink_core", "crates/fl_transport", "crates/fl_agent_bridge"]
 resolver = "3"
 
 [workspace.package]
