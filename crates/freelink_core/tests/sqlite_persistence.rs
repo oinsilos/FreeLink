@@ -22,9 +22,11 @@ fn sqlite_round_trip_preserves_versioned_snapshot_without_secret() {
     let database = SqliteStore::open(&path).unwrap();
     let mut store = Store::new();
     let device = store.add_device(Device::new("desktop-a".into(), "Windows".into()));
-    let session = store.open_session(SessionRecord::new(device.id));
-    store.add_task(TaskRecord::new(session.id.clone(), "task-1".into()));
-    let mut observation = DataPathObservation::new("task-1".into(), 100);
+    let session = store.open_session(SessionRecord::new(device.id)).unwrap();
+    let task = store
+        .add_task(TaskRecord::new(session.id.clone(), "task-1".into()))
+        .unwrap();
+    let mut observation = DataPathObservation::new(task.id, 100);
     observation
         .record(DataPath::sent(
             DataPathKind::CloudProvider,

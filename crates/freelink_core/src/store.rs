@@ -44,25 +44,35 @@ impl Store {
         device
     }
 
-    pub fn open_session(&mut self, session: SessionRecord) -> SessionRecord {
+    pub fn open_session(&mut self, session: SessionRecord) -> Result<SessionRecord, StoreError> {
+        if !self.devices.contains_key(&session.device_id) {
+            return Err(StoreError::InvalidSnapshot);
+        }
         self.sessions.insert(session.id.clone(), session.clone());
-        session
+        Ok(session)
     }
 
-    pub fn add_task(&mut self, task: TaskRecord) -> TaskRecord {
+    pub fn add_task(&mut self, task: TaskRecord) -> Result<TaskRecord, StoreError> {
+        if !self.sessions.contains_key(&task.session_id) {
+            return Err(StoreError::InvalidSnapshot);
+        }
         self.tasks.insert(task.id.clone(), task.clone());
-        task
+        Ok(task)
     }
 
-    pub fn record_audit(&mut self, event: AuditEvent) {
+    pub fn record_audit(&mut self, event: AuditEvent) -> Result<(), StoreError> {
+        if !self.sessions.contains_key(&event.session_id) {
+            return Err(StoreError::InvalidSnapshot);
+        }
         self.audits.push(event);
+        Ok(())
     }
 
     pub fn record_path_observation(
         &mut self,
         observation: DataPathObservation,
     ) -> Result<(), StoreError> {
-        if observation.stopped_at.is_none() {
+        if observation.stopped_at.is_none() || !self.tasks.contains_key(&observation.task_id) {
             return Err(StoreError::InvalidSnapshot);
         }
         self.path_observations.push(observation);

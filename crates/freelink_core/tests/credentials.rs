@@ -10,7 +10,7 @@ fn credential_store_round_trip_does_not_touch_snapshot() {
 
     let mut store = Store::new();
     let device = store.add_device(Device::new("desktop-a".into(), "Windows".into()));
-    store.open_session(SessionRecord::new(device.id));
+    store.open_session(SessionRecord::new(device.id)).unwrap();
     let snapshot = store.snapshot_json().unwrap().to_string();
     assert!(!snapshot.contains("private-token"));
     assert_eq!(credentials.get("device-1").unwrap(), b"private-token");

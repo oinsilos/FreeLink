@@ -2,15 +2,66 @@ use freelink_core::model::{AuditEvent, Device, LocalDataPolicy, SessionRecord, T
 use freelink_core::store::{CURRENT_SCHEMA_VERSION, Store, StoreError};
 
 #[test]
+fn store_rejects_opening_session_for_unknown_device() {
+    let mut store = Store::new();
+    assert_eq!(
+        store
+            .open_session(SessionRecord::new("device-missing".into()))
+            .map(|_| ()),
+        Err(StoreError::InvalidSnapshot)
+    );
+}
+
+#[test]
+fn store_rejects_adding_task_for_unknown_session() {
+    let mut store = Store::new();
+    assert_eq!(
+        store
+            .add_task(TaskRecord::new("session-missing".into(), "orphan".into()))
+            .map(|_| ()),
+        Err(StoreError::InvalidSnapshot)
+    );
+}
+
+#[test]
+fn store_rejects_audit_for_unknown_session() {
+    let mut store = Store::new();
+    assert_eq!(
+        store.record_audit(AuditEvent::task_created(
+            "session-missing".into(),
+            "orphan".into()
+        )),
+        Err(StoreError::InvalidSnapshot)
+    );
+}
+
+#[test]
+fn store_rejects_path_observation_for_unknown_task() {
+    let mut store = Store::new();
+    let mut observation = freelink_core::model::DataPathObservation::new("task-missing".into(), 1);
+    observation.stop(2).unwrap();
+    assert_eq!(
+        store.record_path_observation(observation),
+        Err(StoreError::InvalidSnapshot)
+    );
+}
+
+#[test]
 fn schema_snapshot_contains_entities_without_secret_or_raw_media() {
     let mut store = Store::new();
     let device = store.add_device(Device::new("desktop-a".into(), "Windows".into()));
-    let session = store.open_session(SessionRecord::new(device.id.clone()));
-    store.add_task(TaskRecord::new(session.id.clone(), "preview".into()));
-    store.record_audit(AuditEvent::task_created(
-        session.id.clone(),
-        "preview".into(),
-    ));
+    let session = store
+        .open_session(SessionRecord::new(device.id.clone()))
+        .unwrap();
+    store
+        .add_task(TaskRecord::new(session.id.clone(), "preview".into()))
+        .unwrap();
+    store
+        .record_audit(AuditEvent::task_created(
+            session.id.clone(),
+            "preview".into(),
+        ))
+        .unwrap();
 
     let snapshot = store.snapshot_json().unwrap();
     assert_eq!(snapshot["schema_version"], CURRENT_SCHEMA_VERSION);
@@ -82,9 +133,13 @@ fn migration_rejects_future_schema_and_accepts_current() {
 fn snapshot_restores_entities_and_replaces_previous_state() {
     let mut source = Store::new();
     let device = source.add_device(Device::new("restored".into(), "Windows".into()));
-    let session = source.open_session(SessionRecord::new(device.id));
-    source.add_task(TaskRecord::new(session.id.clone(), "resume".into()));
-    source.record_audit(AuditEvent::task_created(session.id, "resume".into()));
+    let session = source.open_session(SessionRecord::new(device.id)).unwrap();
+    source
+        .add_task(TaskRecord::new(session.id.clone(), "resume".into()))
+        .unwrap();
+    source
+        .record_audit(AuditEvent::task_created(session.id, "resume".into()))
+        .unwrap();
     let snapshot = source.snapshot_json().unwrap();
     let mut restored = Store::new();
     restored.add_device(Device::new("obsolete".into(), "Linux".into()));

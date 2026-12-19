@@ -56,7 +56,21 @@ fn records_actual_path_facts_without_sensitive_payloads() {
 #[test]
 fn store_snapshot_and_audit_share_observed_path_facts() {
     let mut store = Store::new();
-    let observation = DataPathObservation::new("task-1".into(), 1_000);
+    let device = store.add_device(freelink_core::model::Device::new(
+        "desktop".into(),
+        "Windows".into(),
+    ));
+    let session = store
+        .open_session(freelink_core::model::SessionRecord::new(device.id))
+        .unwrap();
+    let task = store
+        .add_task(freelink_core::model::TaskRecord {
+            id: "task-1".into(),
+            session_id: session.id.clone(),
+            title: "preview".into(),
+        })
+        .unwrap();
+    let observation = DataPathObservation::new(task.id, 1_000);
     let path = DataPath::sent(
         DataPathKind::CloudProvider,
         "provider.example".into(),
@@ -66,8 +80,8 @@ fn store_snapshot_and_audit_share_observed_path_facts() {
     observation.record(path.clone()).unwrap();
     observation.stop(1_250).unwrap();
     store.record_path_observation(observation).unwrap();
-    let audit = AuditEvent::from_path("session-1".into(), &path);
-    store.record_audit(audit);
+    let audit = AuditEvent::from_path(session.id, &path);
+    store.record_audit(audit).unwrap();
 
     let snapshot = store.snapshot_json().unwrap();
     assert_eq!(snapshot["path_observations"][0]["task_id"], "task-1");
