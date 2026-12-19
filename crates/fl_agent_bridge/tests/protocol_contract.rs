@@ -1,10 +1,52 @@
 use std::time::Duration;
 
 use fl_agent_bridge::{
-    AgentBridge, AgentEvent, BridgeState, ConfirmPolicy, FreefallEvent, decode_event, mem_pair,
+    AgentBridge, AgentEvent, BridgeState, ConfirmPolicy, FreefallEvent, Transport,
+    WebSocketTransport, decode_event, mem_pair,
 };
 use serde_json::json;
 
+#[tokio::test]
+async fn websocket_transport_connects_to_loopback_brain_and_exchanges_text() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let brain = tokio::spawn(async move {
+        let (stream, _) = listener.accept().await.unwrap();
+        let mut socket = tokio_tungstenite::accept_async(stream).await.unwrap();
+        use futures_util::{SinkExt, StreamExt};
+        socket
+            .send(tokio_tungstenite::tungstenite::Message::Text(
+                "hello".into(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(
+            socket.next().await.unwrap().unwrap().into_text().unwrap(),
+            "world"
+        );
+    });
+    let mut transport = WebSocketTransport::connect_loopback(address, Duration::from_secs(2))
+        .await
+        .unwrap();
+    assert_eq!(
+        transport.recv(Duration::from_secs(2)).unwrap().as_deref(),
+        Some("hello")
+    );
+    transport.send_text("world".into()).unwrap();
+    brain.await.unwrap();
+}
+
+#[tokio::test]
+async fn websocket_transport_rejects_non_loopback_url() {
+    let result =
+        WebSocketTransport::connect_url("ws://192.0.2.1:8765/v1/session", Duration::from_millis(1))
+            .await;
+    let error = match result {
+        Ok(_) => panic!("non-loopback URL must be rejected"),
+        Err(error) => error,
+    };
+    assert!(error.to_string().contains("loopback"));
+}
 #[test]
 fn stop_closes_transport_and_late_commands_are_not_processed() {
     let (bridge_side, mut brain_side) = mem_pair();
@@ -18,6 +60,7 @@ fn stop_closes_transport_and_late_commands_are_not_processed() {
     assert!(brain_side.send_text(r#"{"type":"computer.commands","id":"e2","session":"s1","ts":0,"data":{"task_id":"late","commands":["echo"]}}"#.into()).is_err());
     assert_eq!(bridge.state(), BridgeState::Stopped);
 }
+
 #[test]
 fn bridge_pump_completes_handshake_over_transport() {
     let (bridge_side, mut brain_side) = mem_pair();

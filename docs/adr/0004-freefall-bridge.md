@@ -37,9 +37,9 @@ FreeLink 第一版 `fl_agent_bridge` 只实现可测试的 Freefall dry-run 协�
 
 ## 传输切片
 
-已实现可注入 `Transport` 的 `AgentBridge::with_transport`、`start`/`poll`/`stop` 会话泵：start 通过 transport 发出完整 session.create envelope；poll 收取文本、严格解码并映射事件；命令结果与 confirm 拒绝通过 transport 回发；transport 关闭时 bridge 停止；stop 关闭传输，后续发送失败。MemTransport 仅作为单线程契约 fake，不是生产 WebSocket。
+已在同一 `Transport` trait 上实现 loopback `WebSocketTransport`：连接入口只接受 `ws://localhost` 或 loopback IP，异步建立连接后以阻塞式 trait 方法收发文本，连接建立和 WebSocket IO 均有 deadline；非 loopback 主机直接拒绝。真实 loopback server 契约测试验证文本双向交换和非 loopback 拒绝。该实现仍只允许 loopback，不等于远程 brain、TLS 或进程托管已完成。
 
-Windows 本地 bridge 契约测试 15 项通过：默认 dry-run/Deny、握手状态转换、dry-run 计划与结果、confirm 自动拒绝、幂等 stop 并拒绝迟到命令、cancel 阻止迟到命令、严格 envelope/payload 解码、错误方向拒绝、内存传输 FIFO/关闭/超时，以及 bridge pump handshake/命令回传/stop 后传输关闭。workspace fmt、Clippy `-D warnings` 和 tests 通过。
+Windows 本地 bridge 契约测试 17 项通过：默认 dry-run/Deny、握手状态转换、dry-run 计划与结果、confirm 自动拒绝、幂等 stop 并拒绝迟到命令、cancel 阻止迟到命令、严格 envelope/payload 解码、错误方向拒绝、内存传输 FIFO/关闭/超时、bridge pump handshake/命令回传/stop 后传输关闭，以及真实 loopback WebSocket 文本双向交换和非 loopback 拒绝。workspace fmt、Clippy `-D warnings` 和 tests 通过。
 
 这些测试不证明真实 Freefall brain 可启动、WebSocket 可互操作、进程崩溃可回收、Linux/Android agent 可用，也不证明真实输入或屏幕能力。
 

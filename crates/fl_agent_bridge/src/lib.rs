@@ -1,5 +1,7 @@
 mod transport;
+mod websocket;
 pub use transport::{MemTransport, Transport, TransportError, mem_pair};
+pub use websocket::WebSocketTransport;
 
 use serde::Deserialize;
 

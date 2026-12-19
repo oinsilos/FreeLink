@@ -4,10 +4,16 @@ use std::{
     time::{Duration, Instant},
 };
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+use thiserror::Error;
+
+#[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum TransportError {
+    #[error("transport receive timed out")]
     Timeout,
+    #[error("transport is closed")]
     Closed,
+    #[error("WebSocket transport requires a loopback host")]
+    NonLoopback,
 }
 
 pub trait Transport {
