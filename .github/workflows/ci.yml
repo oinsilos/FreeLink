@@ -80,6 +80,10 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
+      - name: Android JVM 凭据格式测试
+        if: matrix.platform == 'apk'
+        working-directory: android
+        run: ./gradlew :app:testDebugUnitTest
       - run: flutter analyze
       - name: 构建测试所需的 FRB Rust 动态库
         run: cargo build --release --locked -p freelink_core --target-dir crates/freelink_core/target
