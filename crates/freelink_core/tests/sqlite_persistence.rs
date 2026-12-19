@@ -201,6 +201,41 @@ fn cleanup_task_with_invalid_id_does_not_change_database() {
 }
 
 #[test]
+fn sqlite_rejects_sensitive_snapshot_fields_without_overwriting_data() {
+    let path = temp_database_path();
+    let database = SqliteStore::open(&path).unwrap();
+    let original = serde_json::json!({"schema_version": 1, "tasks": []});
+    database.save_snapshot(&original).unwrap();
+    for field in ["token", "screen_text", "raw_audio", "fullscreen_screenshot"] {
+        let mut sensitive = original.clone();
+        sensitive[field] = serde_json::json!("secret-value");
+        assert_eq!(
+            database.save_snapshot(&sensitive),
+            Err(PersistenceError::InvalidSnapshot)
+        );
+    }
+    assert_eq!(database.load_snapshot().unwrap(), original);
+    drop(database);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn sqlite_rejects_sensitive_nested_fields() {
+    let path = temp_database_path();
+    let database = SqliteStore::open(&path).unwrap();
+    let sensitive = serde_json::json!({
+        "schema_version": 1,
+        "tasks": [{"id": "task-1", "metadata": {"screen_text": "secret"}}]
+    });
+    assert_eq!(
+        database.save_snapshot(&sensitive),
+        Err(PersistenceError::InvalidSnapshot)
+    );
+    drop(database);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
 fn existing_future_snapshot_cannot_be_overwritten() {
     let path = temp_database_path();
     let database = SqliteStore::open(&path).unwrap();

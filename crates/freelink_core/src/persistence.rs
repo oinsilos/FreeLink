@@ -17,6 +17,9 @@ pub enum PersistenceError {
     InvalidSnapshot,
 }
 
+const FORBIDDEN_SNAPSHOT_FIELDS: [&str; 4] =
+    ["token", "screen_text", "raw_audio", "fullscreen_screenshot"];
+
 pub struct SqliteStore {
     connection: Connection,
 }
@@ -43,6 +46,7 @@ impl SqliteStore {
 
     pub fn save_snapshot(&self, snapshot: &Value) -> Result<(), PersistenceError> {
         let snapshot = Store::migrate_snapshot(snapshot.clone()).map_err(map_store_error)?;
+        validate_snapshot_privacy(&snapshot)?;
         snapshot_version(&snapshot)?;
         self.transaction(|| {
             self.read_snapshot()?;
@@ -118,6 +122,7 @@ impl SqliteStore {
             .map_err(|_| PersistenceError::InvalidSnapshot)?;
         let snapshot: Value =
             serde_json::from_str(json).map_err(|_| PersistenceError::InvalidSnapshot)?;
+        validate_snapshot_privacy(&snapshot)?;
         if snapshot.get("schema_version").and_then(Value::as_u64) != Some(version) {
             return Err(PersistenceError::InvalidSnapshot);
         }
@@ -155,6 +160,29 @@ impl SqliteStore {
             Ok(changed)
         })
     }
+}
+
+fn validate_snapshot_privacy(snapshot: &Value) -> Result<(), PersistenceError> {
+    match snapshot {
+        Value::Object(fields) => {
+            if fields
+                .keys()
+                .any(|key| FORBIDDEN_SNAPSHOT_FIELDS.contains(&key.as_str()))
+            {
+                return Err(PersistenceError::InvalidSnapshot);
+            }
+            for value in fields.values() {
+                validate_snapshot_privacy(value)?;
+            }
+        }
+        Value::Array(values) => {
+            for value in values {
+                validate_snapshot_privacy(value)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
 }
 
 fn snapshot_version(snapshot: &Value) -> Result<u64, PersistenceError> {

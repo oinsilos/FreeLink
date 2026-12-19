@@ -29,7 +29,8 @@ FreeLink 的数据层以显式 `schema_version` 开始。当前 v1 定义 `Devic
 - Store 现在会在完整解析和校验后原子替换内存实体；设备、会话、任务、审计和已结束的数据路径观测都会恢复。重复实体 ID、类型错误和未结束观测会被拒绝，失败不会修改已有状态。
 - schema v0 到 v1 的前滚迁移已实现：补齐 `path_observations` 集合并升级版本；不符合 v0 形状的快照拒绝，未来版本拒绝。SQLite 保存时也会先迁移再写入。
 - 读取时校验 SQL 字段类型及 SQL/JSON 版本一致性，损坏类型返回错误而不是 panic。
+- SQLite 保存和读取都会递归拒绝 `token`、`screen_text`、`raw_audio`、`fullscreen_screenshot` 字段；测试覆盖顶层及嵌套字段，拒绝写入不会覆盖现有快照。
 - 任务清理现在可通过 `SqliteStore::cleanup_task_with_artifacts` 同步清除数据库中的任务/路径观测与受限工件目录；仅允许 `cache/<task_id>`、`media/<task_id>`、`temp/<task_id>`，拒绝空 ID、分隔符、NUL、符号链接区域和非目录目标。未知区域及其他任务保留。该机制清理应用管理的临时工件，不证明磁盘取证意义上的安全擦除。
-- SQLite 9 项测试、工件清理 4 项测试通过；Store 恢复/迁移测试 10 项通过；成功路径在关闭连接后显式删除临时数据库。Rust workspace 68 项测试通过（另有 1 个仅供子进程调用的 ignored helper）、Clippy `-D warnings` 通过。
+- SQLite 13 项测试、工件清理 4 项测试通过；Store 恢复/迁移测试 10 项通过；成功路径在关闭连接后显式删除临时数据库。Rust workspace 70 项测试通过（另有 1 个仅供子进程调用的 ignored helper）、Clippy `-D warnings` 通过。
 
 当前 `Store` snapshot 已支持完整实体恢复，SQLite 持久化原型仍不是完整的生产数据库迁移系统：尚需定义真正的前滚 migration、提交失败/磁盘故障恢复和缓存/临时媒体清理策略。当前 SQLite 测试不证明磁盘取证意义上的秘密不可恢复，也不涵盖 Android/Linux 平台。仍需实现 Android Keystore/EncryptedSharedPreferences、Linux Secret Service 的生产凭据适配器及完整产品验收。
