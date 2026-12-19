@@ -91,9 +91,12 @@ jobs:
         run: android/gradlew -p android :app:testDebugUnitTest
       - name: 启动 Android ADB 服务
         if: matrix.platform == 'apk'
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           adb kill-server || true
-          adb start-server
+          "$ANDROID_HOME/platform-tools/adb" start-server
+          "$ANDROID_HOME/platform-tools/adb" version
       - name: Android instrumentation 与进程重启集成测试
         if: matrix.platform == 'apk'
         uses: reactivecircus/android-emulator-runner@v2
