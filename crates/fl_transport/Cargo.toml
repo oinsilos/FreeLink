@@ -1,0 +1,9 @@
+[package]
+name = "fl_transport"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+hbb_common = { git = "https://github.com/rustdesk/hbb_common", rev = "4aa4ed26519b15ede45ca3fa5b955c687b4cd3ae" }
+tokio = { version = "1.44", features = ["macros", "net", "rt", "time"] }
