@@ -86,7 +86,7 @@ jobs:
       - run: flutter test
       - name: 构建目标平台
         run: flutter build ${{ matrix.platform }} --debug
-      - name: Android JVM 凭据格式测试
+      - name: Android Keystore JVM cipher tests (pre-emulator)
         if: matrix.platform == 'apk'
         run: android/gradlew -p android :app:testDebugUnitTest
       - name: Android instrumentation 与进程重启集成测试
@@ -97,6 +97,13 @@ jobs:
           arch: x86_64
           script: |
             android/gradlew -p android :app:connectedDebugAndroidTest
+      - name: Android 进程重启持久性集成测试
+        if: matrix.platform == 'apk'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          script: |
             flutter test integration_test/credential_store_test.dart --dart-define=CREDENTIAL_TEST_PHASE=write
             adb shell am force-stop dev.freelink.freelink
             flutter test integration_test/credential_store_test.dart --dart-define=CREDENTIAL_TEST_PHASE=read
