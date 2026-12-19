@@ -1,3 +1,4 @@
+use serde::Deserialize;
 use serde_json::{Value, json};
 use thiserror::Error;
 
@@ -57,6 +58,77 @@ pub enum BridgeError {
     NotReady,
     #[error("bridge is stopped")]
     Stopped,
+}
+
+#[derive(Debug, Error)]
+pub enum ProtocolError {
+    #[error("invalid envelope: {0}")]
+    InvalidEnvelope(#[from] serde_json::Error),
+    #[error("unsupported event direction for {0}")]
+    WrongDirection(String),
+    #[error("unsupported event type: {0}")]
+    UnknownEvent(String),
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Envelope {
+    #[serde(rename = "type")]
+    kind: String,
+    #[allow(dead_code)]
+    id: Option<String>,
+    #[allow(dead_code)]
+    session: Option<String>,
+    #[allow(dead_code)]
+    ts: f64,
+    data: Value,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SessionCreatedPayload {
+    session_id: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CommandsPayload {
+    task_id: String,
+    commands: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ConfirmRequestPayload {
+    confirm_id: String,
+    cmd_id: String,
+}
+
+pub fn decode_event(value: &Value) -> Result<FreefallEvent, ProtocolError> {
+    let envelope: Envelope = serde_json::from_value(value.clone())?;
+    match envelope.kind.as_str() {
+        "session.created" => Ok(FreefallEvent::SessionCreated {
+            session_id: serde_json::from_value::<SessionCreatedPayload>(envelope.data)?.session_id,
+        }),
+        "computer.commands" => {
+            let payload: CommandsPayload = serde_json::from_value(envelope.data)?;
+            Ok(FreefallEvent::Commands {
+                task_id: payload.task_id,
+                commands: payload.commands,
+            })
+        }
+        "confirm.request" => {
+            let payload: ConfirmRequestPayload = serde_json::from_value(envelope.data)?;
+            Ok(FreefallEvent::ConfirmRequest {
+                confirm_id: payload.confirm_id,
+                command_id: payload.cmd_id,
+            })
+        }
+        "input.text.append" | "computer.command.results" | "confirm.reply" => {
+            Err(ProtocolError::WrongDirection(envelope.kind))
+        }
+        other => Err(ProtocolError::UnknownEvent(other.into())),
+    }
 }
 
 pub struct AgentBridge {

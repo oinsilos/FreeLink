@@ -1,5 +1,69 @@
-use fl_agent_bridge::{AgentBridge, AgentEvent, BridgeState, ConfirmPolicy, FreefallEvent};
+use fl_agent_bridge::{
+    AgentBridge, AgentEvent, BridgeState, ConfirmPolicy, FreefallEvent, decode_event,
+};
+use serde_json::json;
 
+#[test]
+fn decodes_session_created_envelope() {
+    let event = decode_event(&json!({
+        "type": "session.created",
+        "id": "event-1",
+        "session": "session-1",
+        "ts": 1.5,
+        "data": {"session_id": "session-1"}
+    }))
+    .expect("valid session.created should decode");
+
+    assert_eq!(
+        event,
+        FreefallEvent::SessionCreated {
+            session_id: "session-1".into()
+        }
+    );
+}
+
+#[test]
+fn rejects_unknown_envelope_fields() {
+    let error = decode_event(&json!({
+        "type": "session.created",
+        "id": "event-1",
+        "session": "session-1",
+        "ts": 1.5,
+        "data": {"session_id": "session-1"},
+        "extra": true
+    }))
+    .expect_err("unknown envelope field must be rejected");
+
+    assert!(error.to_string().contains("unknown field"));
+}
+
+#[test]
+fn rejects_unknown_payload_fields() {
+    let error = decode_event(&json!({
+        "type": "confirm.request",
+        "id": "event-1",
+        "session": "session-1",
+        "ts": 1.5,
+        "data": {"confirm_id": "confirm-1", "cmd_id": "cmd-1", "extra": true}
+    }))
+    .expect_err("unknown payload field must be rejected");
+
+    assert!(error.to_string().contains("unknown field"));
+}
+
+#[test]
+fn rejects_client_to_brain_event_at_bridge_input() {
+    let error = decode_event(&json!({
+        "type": "input.text.append",
+        "id": "event-1",
+        "session": "session-1",
+        "ts": 1.5,
+        "data": {"text": "hello"}
+    }))
+    .expect_err("client-to-brain event must not be accepted as brain input");
+
+    assert!(error.to_string().contains("direction"));
+}
 #[test]
 fn defaults_to_dry_run_and_deny() {
     let bridge = AgentBridge::default();

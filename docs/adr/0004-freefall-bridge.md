@@ -33,7 +33,7 @@ FreeLink 第一版 `fl_agent_bridge` 只实现可测试的 Freefall dry-run 协�
 - `confirm.reply`
 - `computer.input.nack`
 
-暂不覆盖媒体帧、AX、draw、routines、真实 capture 或后台/Drive 操作。后续接入真实 loopback WebSocket 时，adapter 必须显式校验 envelope 类型、方向、session、data 字段和未知 payload 字段，不能仅用开放的 `serde_json::Value` 放行任意事件。
+当前已实现严格 JSON envelope/payload 解码：envelope 与三种 payload 使用 `serde(deny_unknown_fields)`；`session.created`、`computer.commands`、`confirm.request` 可解码；客户端方向的 `input.text.append`、`computer.command.results`、`confirm.reply` 在 bridge 输入端拒绝；未知事件和未知字段报错。暂不覆盖媒体帧、AX、draw、routines、真实 capture 或后台/Drive 操作。
 
 ## 已验证证据
 

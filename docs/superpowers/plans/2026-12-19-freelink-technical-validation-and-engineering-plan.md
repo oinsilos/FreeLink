@@ -159,7 +159,7 @@ cargo test --no-run --locked -p freefall-windows
 已写入 `docs/adr/0004-freefall-bridge.md`。FreeLink 首切片采用自己的窄 DTO 和状态机，不直接暴露 Freefall client core；默认 dry-run、confirm 固定 Deny，暂不启动 Python brain、不接真实 WebSocket、屏幕、UIA、输入、Drive、远程 brain 或 API key。已确认上游的 `Envelope`、`BrainEvent`、`MemTransport`、fake backend 与 Esc×2 测试作为后续真实 IPC 的参考，但本切片不把参考代码当作集成通过。
 - [x] **Step 2: 实现并测试受管进程状态机（dry-run 协议切片）**
 
-本轮先实现不启动外部进程的最小 bridge 状态机：`Stopped → Starting → Ready ↔ Busy`，支持幂等 stop、任务 cancel latch、迟到命令丢弃、握手事件、dry-run 计划、结果和 confirm Deny。6 项 Windows 契约测试通过。外部 brain 启动、握手超时、崩溃重启、孤儿回收和真正的 `Stopping/Failed` 进程状态仍待后续 IPC 适配，不把本切片报告为受管进程完成。
+本轮在现有状态机上增加了 Freefall v1 严格 JSON 解码：envelope 和 `session.created`、`computer.commands`、`confirm.request` payload 拒绝未知字段；客户端方向事件在 bridge 输入端拒绝；未知事件报错。新增 4 项解码测试后，bridge 测试共 10 项通过，workspace fmt/Clippy/tests 通过。真实 loopback WebSocket、握手超时、断开、malformed event 和进程生命周期仍未完成。
 - [ ] **Step 3: 实现仅 dry-run 的协议原型**
 
 用 Freefall 官方 fake backend 或 fake brain 验证任务创建、事件回传、动作预览、confirm、拒绝/超时、cancel/stop 与 UI 模型映射；默认保持 dry-run，不调用真实屏幕或输入。
