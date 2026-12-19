@@ -40,6 +40,12 @@ jobs:
             platform: apk
     runs-on: ${{ matrix.os }}
     steps:
+      - name: 释放 Android 构建磁盘空间
+        if: matrix.platform == 'apk'
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/ghc /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         if: matrix.platform == 'apk'
