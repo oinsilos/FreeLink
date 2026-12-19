@@ -2,7 +2,7 @@ package dev.freelink.freelink
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertThrows
+import org.junit.Assert.fail
 import org.junit.Test
 
 class AndroidCredentialCipherTest {
@@ -27,7 +27,7 @@ class AndroidCredentialCipherTest {
             blob.copyOf().also { it[1] = 11 },
             blob.copyOf(29),
         )) {
-            assertThrows(IllegalArgumentException::class.java) {
+            assertFails<IllegalArgumentException> {
                 CredentialEnvelope.decode(invalid)
             }
         }
@@ -35,12 +35,22 @@ class AndroidCredentialCipherTest {
 
     @Test
     fun encoderRejectsInvalidProviderOutput() {
-        assertThrows(IllegalArgumentException::class.java) {
+        assertFails<IllegalArgumentException> {
             CredentialEnvelope.encode(ByteArray(11), ciphertext)
         }
-        assertThrows(IllegalArgumentException::class.java) {
+        assertFails<IllegalArgumentException> {
             CredentialEnvelope.encode(iv, ByteArray(15))
         }
+    }
+
+    private inline fun <reified T : Throwable> assertFails(block: () -> Unit) {
+        try {
+            block()
+        } catch (error: Throwable) {
+            if (error is T) return
+            throw error
+        }
+        fail("Expected ${T::class.java.simpleName}")
     }
 
     @Test
