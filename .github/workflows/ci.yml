@@ -56,6 +56,16 @@ jobs:
           cache: true
       - run: flutter pub get --enforce-lockfile
       - run: flutter analyze
+      - name: Build FRB codegen 2.13.0
+        run: cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked --root "$RUNNER_TEMP/frb-tools"
+      - name: Verify generated FRB bindings
+        shell: bash
+        run: |
+          "$RUNNER_TEMP/frb-tools/bin/flutter_rust_bridge_codegen" generate --config-file flutter_rust_bridge.yaml
+          git diff --exit-code -- crates/freelink_core/src/frb_generated.rs lib/src/rust
+      - name: 构建 FRB Rust 动态库
+        shell: bash
+        run: cargo build --release -p freelink_core
       - run: flutter test
       - name: 构建目标平台
         run: flutter build ${{ matrix.platform }} --debug

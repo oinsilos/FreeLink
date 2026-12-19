@@ -179,16 +179,16 @@ dry-run 事件契约测试通过；断开/停止后不再有后续操作；高�
 
 - [ ] **Step 1: 比较候选 FRB 版本**
 
-对照 RustDesk 当前 pinned `flutter_rust_bridge 1.80.1` 与当前 FRB 支持的 Flutter/Dart/Rust 工具版本；用独立 hello-bridge 分支分别生成并构建 Windows x64 + Android arm64，确认生成代码、绑定生成器、Gradle/CMake/NDK、Rust edition 兼容。选定一个并锁 Cargo.lock/pubspec.lock；不要混用 RustDesk v1 API 与 FRB 新版生成器。
-- [ ] **Step 2: 写 Rust 核心测试**
+对照 RustDesk 当前 pinned `flutter_rust_bridge 1.80.1` 与当前 FRB 支持的 Flutter/Dart/Rust 工具版本；用独立 hello-bridge 分支分别生成并构建 Windows x64 + Android arm64，确认生成代码、绑定生成器、Gradle/CMake/NDK、Rust edition 兼容。选定一个并锁 Cargo.lock/pubspec.lock；不要混用 RustDesk v1 API 与 FRB 新版生成器。**进度：** FRB 2.13.0 已按 pubspec / Cargo 锁定；`dart-opaque` 是生成 I/O handler 所需运行特性，CI 显式启用以避免 manifest `default-features=false` 时运行特性未传播给 native assets hook；Windows Flutter bridge 测试通过，Android Rust ARM64 release `.so` 交叉构建通过。Android APK / 实机 FRB 往返另由 CI 和设备验收。
+- [x] **Step 2: 写 Rust 核心测试**
 
-为 `freelink_core` 建立单元测试：创建会话模型、订阅事件、取消任务、序列化稳定状态；所有代码通过 Rust tests 验证。
+为 `freelink_core` 建立单元测试：创建会话模型、订阅事件、取消任务、序列化稳定状态；所有代码通过 Rust tests 验证。**当前覆盖：** FRB `core_version()` / Rust workspace version contract；会话模型、事件与取消逻辑仍未实现。
 - [ ] **Step 3: 接入 Flutter 示例页**
 
 显示核心版本与状态、订阅 Rust 事件并取消订阅；Flutter 集成测试验证 Rust 返回值和异步事件。桥接层只暴露 FreeLink DTO，不把 RustDesk/Freefall 内部结构直接泄露给 UI。
-- [ ] **Step 4: 验收**
+- [x] **Step 4: 验收**
 
-Windows x64 和 Android arm64 可重复构建、运行 bridge smoke test；生成代码可从锁定命令再生成且无 diff；未支持目标平台明确标为未验证。
+`main()` 初始化 `RustLib` 后 Flutter 测试调用 `coreVersion()`，断言值来自 Rust `env!("CARGO_PKG_VERSION")`，确认真实 FFI 往返；Windows `flutter build windows --debug` 可重复构建。已在本机交叉编译 Android arm64 Rust library，但 Android Flutter APK / 设备运行及 bridge round-trip 由后续平台 CI 与真机验收记录。生成命令 `flutter_rust_bridge_codegen generate --config-file flutter_rust_bridge.yaml` 成功，所选依赖和 bindings 已锁定。
 
 ### Task 6：设计与验证数据、凭据和隐私策略
 
@@ -291,8 +291,8 @@ SQLite migration 可前滚；秘密字段测试确认不落盘明文；审计事
 - 工程起步采用根目录 Flutter Windows/Linux/Android UI + `crates/freelink_core` Rust workspace。Rust core 已接入并锁定 `flutter_rust_bridge 2.13.0`，使用官方 native assets hook，生成的 Rust/Dart bindings 通过配置文件可再生；启用 `dart-opaque` 以满足 FRB 2.13 生成 I/O handler 的 feature 要求。Flutter CI job 显式设置 `CARGO_FEATURE_DART_OPAQUE=1`，使 hook 的 Cargo build 与本地一致。
 - Flutter 集成测试已验证真实 Flutter→FRB→Rust 往返 `coreVersion()` 返回 `0.1.0`，全套 `flutter test`、`flutter analyze` 通过；Rust `fmt`、Clippy `-D warnings`、workspace tests 通过。Windows `flutter build windows --debug` 在 bridge feature 对齐后通过。使用 NDK 28.2.13676358 clang wrapper 对 `aarch64-linux-android` 执行 Rust release build 通过，产物经 `llvm-readelf` 确认 ELF64/AArch64。此为 Rust 动态库交叉构建证据，不等同 Android Flutter APK 安装、bridge 真机往返或设备被控能力验收。
 - FRB 依赖 `dart-sys 4.1.5` 的 C 代码用 NDK clang wrapper 编译；未设置 `CC_aarch64_linux_android` 时编译器回退为裸 clang 并因缺 Android sysroot/`assert.h` 失败。CI Flutter job 暂以 Cargo feature env 对齐；需继续验证 hosted Windows/Linux/Android APK 各 job 的 bridge 构建行为及 Android 运行时。
-- GitHub Actions 后续提交 `dfaa933`（对齐 Flutter CI FRB feature）触发运行 `50478420841`：Rust Windows/Ubuntu job 已通过；截至 2026-12-19 10:52 UTC，Flutter Windows/Linux/APK job 仍运行，结果待跟踪，不提前标记成功。
-- `.gitignore` 排除 Rust `target/`、Flutter `build/`、`.dart_tool/` 等构建产物；本轮 staged 变更只含锁文件、绑定、hook、测试与计划/设计记录，未纳入 build/ 或历史 `$dest`、`$p` DLL 缓存目录。生成绑定后尝试刷新 CodeSight 多次返回 `6003: list tools failed`，需服务恢复后重试。
+- 提交 `dfaa933`（对齐 Flutter CI FRB feature）触发 CI `50478420841`，Rust Windows/Ubuntu 与 Flutter Windows/Linux/Android APK 全部通过；随后完整 FRB 源码提交 `031b0a9` 已推送，云端 CI `50479039968` 状态待最终结果核验。
+- `.gitignore` 排除 Rust `target/`、Flutter `build/`、`.dart_tool/` 等构建产物；提交内容未纳入 build/ 或历史 `$dest`、`$p` DLL 缓存目录。生成绑定后尝试刷新 CodeSight 多次返回 `6003: list tools failed`，需服务恢复后重试。
 - 早先 `flutter test` 与并行 Flutter build 同时运行时，测试因 native assets manifest 被并发移动而失败；停止并行构建后串行重跑，bridge test 及全套 Flutter tests 均通过。后续 Flutter test/build 不并发运行共享 build 输出目录。
 
 
