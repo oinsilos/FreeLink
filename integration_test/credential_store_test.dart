@@ -31,6 +31,7 @@ void main() {
     if (phase == 'read') {
       try {
         expect(await store.get(restartKey), orderedEquals(restartValue));
+        await _expectSecureEnvelope(restartKey, restartValue);
       } finally {
         await store.delete(restartKey);
       }

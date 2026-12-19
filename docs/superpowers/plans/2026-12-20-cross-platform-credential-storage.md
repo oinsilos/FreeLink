@@ -65,10 +65,9 @@ Expected: 失败，因为 cipher 实现尚不存在。
 
 使用 `KeyGenerator.getInstance("AES", "AndroidKeyStore")` 创建/取得专用密钥；`Cipher.getInstance("AES/GCM/NoPadding")`，每次加密由 provider 生成 IV，记录格式为版本字节 + IV 长度/IV + ciphertext/tag。解密拒绝未知版本、非法 IV 长度和认证失败，不重建丢失密钥来覆盖旧密文。
 
-- [ ] **Step 4: 执行 JVM 测试**
+- [x] **Step 4: 执行 JVM 测试**
 
-Run: `cd android && ./gradlew :app:testDebugUnitTest`
-Expected: cipher 格式、nonce、tamper 与未知版本用例通过。Keystore provider 依赖 Android API 时，将 codec 测试与设备集成测试拆分，不以 JVM fake 当作真实 Keystore 证据。
+CI run `50532980675` 中 APK job 的 `Android Keystore JVM cipher tests (pre-emulator)` 已通过。这只验证 JVM 可测格式逻辑，不作为真实 Android Keystore 行为证据；Keystore instrumentation 仍待同一 run 的模拟器步骤完成。
 
 ## Task 3：Android Dart 存取与 MethodChannel 契约
 
