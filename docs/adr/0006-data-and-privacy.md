@@ -23,8 +23,8 @@ FreeLink 的数据层以显式 `schema_version` 开始。当前 v1 定义 `Devic
 - 默认策略关闭原始音频和全屏截图留存。
 - `CredentialStore` 内存适配器支持 opaque bytes 的 put/get/delete、显式缺失语义和重复删除语义；凭据不会进入 Store snapshot。
 - 7 项迁移/隐私/凭据测试通过；凭据测试覆盖覆盖写入、二进制字节、值所有权及 key/实例隔离。workspace Clippy 和 Rust 全量 tests 通过。
-- Windows 本机 2 项真实 Credential Manager 测试通过：二进制、覆盖、跨实例读取、缺失、重复删除、空/NUL/超长 key 和超限 value；唯一测试条目删除后再次读取返回 NotFound，并设有析构清理。
-- Rust workspace 45 项测试、Clippy `-D warnings` 和 fmt 检查通过。Windows 测试通过 cfg 在其他平台排除，不将其视为 Linux/Android 验证。
+- Windows 本机 3 项真实 Credential Manager 测试通过：二进制、覆盖、跨实例读取、独立子进程读取/覆盖/删除、缺失、重复删除、空/NUL/超长 key 和超限 value；唯一测试条目删除后再次读取返回 NotFound，并设有析构清理。
+- Rust workspace 46 项测试通过（另有 1 个仅供子进程调用的 ignored helper）、Clippy `-D warnings` 和 fmt 检查通过。Windows 测试通过 cfg 在其他平台排除，不将其视为 Linux/Android 验证。
 
 ## 未完成门槛
 

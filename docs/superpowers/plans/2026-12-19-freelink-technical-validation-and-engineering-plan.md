@@ -207,7 +207,7 @@ dry-run 事件契约测试通过；断开/停止后不再有后续操作；高�
 已实现 schema v1 内存模型：Device、SessionRecord、TaskRecord、AuditEvent、LocalDataPolicy；snapshot 带 `schema_version`，未知未来版本拒绝。
 - [ ] **Step 2: 凭据库实验**
 
-已实现并验证核心 `CredentialStore` 抽象及 `MemoryCredentialStore` 测试适配器：凭据以 opaque bytes 按 key 存取，缺失和重复删除有显式语义，且不会进入 `Store` snapshot。该内存适配器仅用于测试/协议原型，不代表生产秘密存储。Windows 已通过固定 `keyring 3.6.3` 的原生 Credential Manager 实现 `WindowsCredentialStore`，本机真实系统测试覆盖二进制、覆盖、跨实例读取、缺失、删除、输入限制和清理；workspace 45 项测试及 fmt/Clippy 通过。Android Keystore/EncryptedSharedPreferences、Linux Secret Service 平台适配器仍未完成；Windows 的跨进程/重启、多用户和实际应用调用仍待验证，因此本步骤保持未完成。
+已实现并验证核心 `CredentialStore` 抽象及 `MemoryCredentialStore` 测试适配器：凭据以 opaque bytes 按 key 存取，缺失和重复删除有显式语义，且不会进入 `Store` snapshot。该内存适配器仅用于测试/协议原型，不代表生产秘密存储。Windows 已通过固定 `keyring 3.6.3` 的原生 Credential Manager 实现 `WindowsCredentialStore`，本机真实系统测试覆盖二进制、覆盖、跨实例读取、独立子进程读取/覆盖/删除、缺失、删除、输入限制和清理；workspace 46 项测试及 fmt/Clippy 通过。Android Keystore/EncryptedSharedPreferences、Linux Secret Service 平台适配器仍未完成；Windows 的重启、多用户和实际应用调用仍待验证，因此本步骤保持未完成。
 - [ ] **Step 3: 数据路径一致性测试**
 
 为 local transcription / cloud provider / screen capture / live streaming 列出真实发送字段与目的端；测试任务 metadata 能记录实际 Provider、音频转写位置、截图是否外发、共享开始/停止时间；UI 文案从同一元数据生成，避免承诺与实际网络调用不一致。
