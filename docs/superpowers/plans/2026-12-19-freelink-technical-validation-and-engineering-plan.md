@@ -213,7 +213,7 @@ dry-run 事件契约测试通过；断开/停止后不再有后续操作；高�
 已建立 `DataPathObservation` 本地事实模型和契约测试：覆盖 local transcription、cloud provider、screen capture、live streaming 四类路径，记录实际观测的目的端、字段及 `planned/sent/failed` 状态；以开始/停止时间约束生命周期，停止后拒绝迟到观测。模型只记录字段名，不保存 token、音频、截图或屏幕文本。当前是核心观测契约，尚未接入真实 Provider、采集器、直播网络或 UI 文案，因此不宣称真实数据路径一致性已验收。
 - [ ] **Step 4: 验收**
 
-已实现并验证 SQLite snapshot 原型、Store 启动恢复、schema v0→v1 前滚迁移、受限工件清理、敏感字段拒绝和快照引用完整性：固定 schema version、重开读取、事务内拒绝覆盖已有未来版本、SQL/JSON 版本一致性和损坏字段错误返回；Store 在校验后原子恢复实体，拒绝悬空设备/会话/任务引用；SQLite 保存/读取递归拒绝 token、屏幕文本及原始媒体字段；`cleanup_task_with_artifacts` 清理数据库任务数据与 `cache/media/temp/<task_id>`，拒绝路径穿越、符号链接区域和非目录目标。SQLite 13 项、工件清理 4 项、Store 恢复/迁移 18 项回归测试和 Windows Rust workspace 81 项测试通过（另有 1 项 ignored 子进程 helper）。事务失败路径尝试回滚，已覆盖读取 prepare 失败后恢复写入；提交失败、磁盘故障、并发压力和磁盘取证意义上的安全擦除尚未验证。仍需全产品验收。
+已实现并验证 SQLite snapshot 原型、Store 启动恢复、schema v0→v1 前滚迁移、受限工件清理、敏感字段拒绝和快照引用完整性：固定 schema version、重开读取、事务内拒绝覆盖已有未来版本、SQL/JSON 版本一致性和损坏字段错误返回；Store 在校验后原子恢复实体，拒绝悬空设备/会话/任务引用；SQLite 保存/读取递归拒绝 token、屏幕文本及原始媒体字段；`cleanup_task_with_artifacts` 清理数据库任务数据与 `cache/media/temp/<task_id>`，拒绝路径穿越、符号链接区域和非目录目标。SQLite 15 项、工件清理 4 项、Store 恢复/迁移 18 项回归测试和 Windows Rust workspace 83 项测试通过（另有 1 项 ignored 子进程 helper）。事务失败路径尝试回滚，已覆盖读取 prepare 失败后恢复写入，以及真实读锁阻塞提交后的旧数据保留、释放锁后重试和重开；磁盘故障、并发压力和磁盘取证意义上的安全擦除尚未验证。仍需全产品验收。
 
 ### Task 7：端到端 LAN 与中继/服务器决策
 

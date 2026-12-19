@@ -3,12 +3,16 @@ use freelink_core::model::{
 };
 use freelink_core::persistence::{PersistenceError, SqliteStore};
 use freelink_core::store::Store;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+static DATABASE_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
 fn temp_database_path() -> std::path::PathBuf {
     std::env::temp_dir().join(format!(
-        "freelink-persistence-{}-{}.sqlite",
+        "freelink-persistence-{}-{}-{}.sqlite",
         std::process::id(),
+        DATABASE_SEQUENCE.fetch_add(1, Ordering::Relaxed),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
@@ -285,6 +289,61 @@ fn load_rejects_invalid_sql_types_without_panicking() {
     );
     drop(database);
     drop(external);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn load_rejects_sensitive_fields_inserted_by_external_writer() {
+    let path = temp_database_path();
+    let database = SqliteStore::open(&path).unwrap();
+    let external = sqlite::Connection::open(&path).unwrap();
+    let mut statement = external
+        .prepare("INSERT OR REPLACE INTO freelink_snapshot VALUES (1, 1, ?)")
+        .unwrap();
+    for field in ["token", "screen_text", "raw_audio", "fullscreen_screenshot"] {
+        let mut snapshot = serde_json::json!({"schema_version": 1, "tasks": [{"metadata": {}}]});
+        snapshot["tasks"][0]["metadata"][field] = serde_json::json!("sensitive");
+        let json = snapshot.to_string();
+        statement.bind((1usize, json.as_str())).unwrap();
+        assert_eq!(statement.next().unwrap(), sqlite::State::Done);
+        assert_eq!(
+            database.load_snapshot(),
+            Err(PersistenceError::InvalidSnapshot)
+        );
+        statement.reset().unwrap();
+    }
+    drop(statement);
+    drop(external);
+    drop(database);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn failed_commit_preserves_snapshot_and_allows_retry_after_reader_releases_lock() {
+    let path = temp_database_path();
+    let database = SqliteStore::open(&path).unwrap();
+    let original = serde_json::json!({"schema_version": 1, "tasks": []});
+    let replacement = serde_json::json!({"schema_version": 1, "tasks": [{"id": "task-next"}]});
+    database.save_snapshot(&original).unwrap();
+    let reader = sqlite::Connection::open(&path).unwrap();
+    reader
+        .execute("BEGIN; SELECT * FROM freelink_snapshot")
+        .unwrap();
+
+    assert_eq!(
+        database.save_snapshot(&replacement),
+        Err(PersistenceError::Database)
+    );
+    assert_eq!(database.load_snapshot().unwrap(), original);
+    reader.execute("ROLLBACK").unwrap();
+    database.save_snapshot(&replacement).unwrap();
+    assert_eq!(database.load_snapshot().unwrap(), replacement);
+
+    drop(reader);
+    drop(database);
+    let reopened = SqliteStore::open(&path).unwrap();
+    assert_eq!(reopened.load_snapshot().unwrap(), replacement);
+    drop(reopened);
     std::fs::remove_file(path).unwrap();
 }
 
