@@ -88,8 +88,10 @@ jobs:
         run: flutter build ${{ matrix.platform }} --debug
       - name: Android JVM 凭据格式测试
         if: matrix.platform == 'apk'
-        working-directory: android
-        run: ./gradlew :app:testDebugUnitTest
+        run: ./gradlew -p android :app:testDebugUnitTest
+      - name: Android Keystore 模拟器测试
+        if: matrix.platform == 'apk'
+        run: flutter test integration_test/credential_store_test.dart -d emulator-5554
       - uses: actions/upload-artifact@v4
         with:
           name: freelink-${{ matrix.platform }}-debug
