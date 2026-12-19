@@ -1,6 +1,6 @@
 # ADR 0006：数据模型、迁移与隐私边界
 
-- 状态：schema v1、SQLite snapshot 持久化/清理、内存凭据及 Windows 原生凭据适配已验证；Linux Secret Service 实现已落地但 Linux CI 未验收；Android 凭据适配和完整产品验收待完成
+- 状态：schema v1、SQLite snapshot 持久化/清理、内存凭据及 Windows 原生凭据适配已验证；Linux Secret Service 已通过隔离系统服务 CI 验收；Android 凭据适配和完整产品验收待完成
 - 日期：2026-12-19
 
 ## 决策
@@ -32,7 +32,7 @@ FreeLink 的数据层以显式 `schema_version` 开始。当前 v1 定义 `Devic
 - SQLite 保存和读取都会递归拒绝 `token`、`screen_text`、`raw_audio`、`fullscreen_screenshot` 字段；测试覆盖顶层及嵌套字段，拒绝写入不会覆盖现有快照。
 - 任务清理现在可通过 `SqliteStore::cleanup_task_with_artifacts` 同步清除数据库中的任务/路径观测与受限工件目录；仅允许 `cache/<task_id>`、`media/<task_id>`、`temp/<task_id>`，拒绝空 ID、分隔符、NUL、符号链接区域和非目录目标。未知区域及其他任务保留。该机制清理应用管理的临时工件，不证明磁盘取证意义上的安全擦除。
 - Store 写入侧同样校验引用：`open_session`、`add_task`、`record_audit` 返回 `Result`，拒绝未知父实体；路径观测拒绝未知任务。
-- SQLite 15 项测试、工件清理 4 项测试通过；Store 恢复/迁移测试 18 项通过；成功路径在关闭连接后显式删除临时数据库。Windows Rust workspace 合计 83 项测试通过（另有 1 个仅供子进程调用的 ignored helper）、Clippy `-D warnings` 通过。Linux store 已实现并配置 Ubuntu 隔离 D-Bus 测试，仍待 Linux CI 实际通过作为平台证据。
+- SQLite 15 项测试、工件清理 4 项测试通过；Store 恢复/迁移测试 18 项通过；成功路径在关闭连接后显式删除临时数据库。Windows Rust workspace 合计 83 项测试通过（另有 1 个仅供子进程调用的 ignored helper）、Clippy `-D warnings` 通过。Linux store 已实现，CI run `50519025580` Ubuntu Rust job `155879968374` 的隔离 D-Bus/Gnome Keyring CRUD、无服务检查及 Rust 全量质量门通过；不代表桌面交互解锁或服务重启已验证。
 - 真实 SQLite 读事务阻塞提交的测试确认：提交失败保留旧快照，释放读锁后原连接可重试写入，重开仍能读取新快照；外部 SQL 插入嵌套敏感字段后，读取接口也会拒绝。
 
-当前 `Store` snapshot 已支持完整实体恢复和 schema v0→v1 前滚迁移；SQLite 持久化原型仍不是完整的生产数据库迁移系统：尚需磁盘故障恢复和并发压力验证。当前 SQLite 测试不证明磁盘取证意义上的秘密不可恢复，也不涵盖 Android/Linux 平台。任务工件清理覆盖应用管理的临时目录，不是安全擦除。Android Keystore 生产凭据适配和完整产品验收仍待实现；Linux Secret Service 适配已写入，实际系统行为待 CI 验证。
+当前 `Store` snapshot 已支持完整实体恢复和 schema v0→v1 前滚迁移；SQLite 持久化原型仍不是完整的生产数据库迁移系统：尚需磁盘故障恢复和并发压力验证。当前 SQLite 测试不证明磁盘取证意义上的秘密不可恢复，也不涵盖 Android/Linux 平台。任务工件清理覆盖应用管理的临时目录，不是安全擦除。Android Keystore 生产凭据适配和完整产品验收仍待实现；Linux Secret Service 适配已通过上述隔离服务 CI，桌面解锁交互与服务重启恢复尚未验证。

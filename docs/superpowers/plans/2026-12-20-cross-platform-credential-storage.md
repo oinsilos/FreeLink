@@ -44,9 +44,9 @@ Linux 契约测试先于适配代码提交；CI run `50517348970` 的 Ubuntu Rus
 
 已添加 `LinuxCredentialStore`，明确构造 `SsCredential`（避免 keyring 全局默认 builder/mocking 选择），使用默认 collection，service 为 `FreeLink/credentials`、account 为 `FreeLink/<key>`；空键/NUL 键预先拒绝，`NoEntry`/参数错误按契约映射，其余错误统一 `Unavailable`。仅使用 Secret Service，无其他后备。
 
-- [ ] **Step 5: 运行 Linux 契约测试及质量门**
+- [x] **Step 5: 运行 Linux 契约测试及质量门**
 
-实现与 CI 已配置隔离 D-Bus 下的真实 CRUD 和无 Secret Service 子进程验证。Windows 本地通过 `cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets --locked -- -D warnings`、`cargo test --workspace --locked`；Linux 交叉编译因无 Linux GCC/sysroot 与 pkg-config 配置未能执行，WSL 无 Cargo。Secret Service 集成尚未由新 CI 验收。基线 workflow run `50517348970` 已确认 API 缺失红灯；Linux 专项通过后再勾选此步骤。
+实现提交 `80da9c7` 的 CI run `50519025580` 中 Ubuntu Rust job `155879968374` 已通过：fmt、Clippy `-D warnings`、隔离 D-Bus + Gnome Keyring 的真实 Secret Service CRUD、无服务子进程检查及 workspace tests 均成功；Linux Flutter job 也已通过。Windows 本地质量门先前通过；本机 Linux 交叉编译受 GCC/sysroot 限制，不作为平台证据。基线 run `50517348970` 为 API 缺失红灯。该验证不涵盖桌面交互解锁或 daemon 重启恢复。
 
 ## Task 2：Android 原生 Keystore cipher
 

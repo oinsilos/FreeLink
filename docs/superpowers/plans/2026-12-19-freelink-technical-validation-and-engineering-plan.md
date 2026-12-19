@@ -207,7 +207,7 @@ dry-run 事件契约测试通过；断开/停止后不再有后续操作；高�
 已实现 schema v1 内存模型：Device、SessionRecord、TaskRecord、AuditEvent、LocalDataPolicy；snapshot 带 `schema_version`，未知未来版本拒绝。
 - [ ] **Step 2: 凭据库实验**
 
-已实现并验证核心 `CredentialStore` 抽象及 `MemoryCredentialStore` 测试适配器：凭据以 opaque bytes 按 key 存取，缺失和重复删除有显式语义，且不会进入 `Store` snapshot。该内存适配器仅用于测试/协议原型，不代表生产秘密存储。Windows 已通过固定 `keyring 3.6.3` 的原生 Credential Manager 实现 `WindowsCredentialStore`，本机真实系统测试覆盖二进制、覆盖、跨实例读取、独立子进程读取/覆盖/删除、缺失、删除、输入限制和清理；workspace 46 项测试及 fmt/Clippy 通过。Android Keystore/EncryptedSharedPreferences、Linux Secret Service 平台适配器仍未完成；Windows 的重启、多用户和实际应用调用仍待验证，因此本步骤保持未完成。
+已实现并验证核心 `CredentialStore` 抽象及 `MemoryCredentialStore` 测试适配器：凭据以 opaque bytes 按 key 存取，缺失和重复删除有显式语义，且不会进入 `Store` snapshot。该内存适配器仅用于测试/协议原型，不代表生产秘密存储。Windows 已通过固定 `keyring 3.6.3` 的原生 Credential Manager 实现 `WindowsCredentialStore`，本机真实系统测试覆盖二进制、覆盖、跨实例读取、独立子进程读取/覆盖/删除、缺失、删除、输入限制和清理；workspace 46 项测试及 fmt/Clippy 通过。Linux Secret Service 已以 `80da9c7` 实现（仅 keyring `sync-secret-service` + `crypto-rust`，无后备）；CI run `50519025580` Ubuntu Rust job `155879968374` 已通过隔离 D-Bus/Gnome Keyring 真实 CRUD、无服务失败行为及 fmt/Clippy/workspace tests。Android Keystore-backed AES-GCM 适配仍待完成；Windows 的重启、多用户和实际应用调用仍待验证，因此本步骤保持未完成。
 - [ ] **Step 3: 数据路径一致性测试**
 
 已建立 `DataPathObservation` 本地事实模型和契约测试：覆盖 local transcription、cloud provider、screen capture、live streaming 四类路径，记录实际观测的目的端、字段及 `planned/sent/failed` 状态；以开始/停止时间约束生命周期，停止后拒绝迟到观测。模型只记录字段名，不保存 token、音频、截图或屏幕文本。当前是核心观测契约，尚未接入真实 Provider、采集器、直播网络或 UI 文案，因此不宣称真实数据路径一致性已验收。
