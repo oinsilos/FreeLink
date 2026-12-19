@@ -159,7 +159,7 @@ cargo test --no-run --locked -p freefall-windows
 已写入 `docs/adr/0004-freefall-bridge.md`。FreeLink 首切片采用自己的窄 DTO 和状态机，不直接暴露 Freefall client core；默认 dry-run、confirm 固定 Deny，暂不启动 Python brain、不接真实 WebSocket、屏幕、UIA、输入、Drive、远程 brain 或 API key。已确认上游的 `Envelope`、`BrainEvent`、`MemTransport`、fake backend 与 Esc×2 测试作为后续真实 IPC 的参考，但本切片不把参考代码当作集成通过。
 - [x] **Step 2: 实现并测试受管进程状态机（dry-run 协议切片）**
 
-本轮在同一 `Transport` trait 上增加真实 loopback `WebSocketTransport`：只接受 `ws://localhost` 或 loopback IP，连接建立和 IO 有 deadline，测试真实 loopback server 的文本双向交换及非 loopback 拒绝。bridge 测试共 17 项通过，workspace fmt/Clippy/tests 通过。远程 brain、TLS、进程生命周期和桌面能力仍未完成。
+本轮新增真实 `AgentBridge` loopback 会话测试：验证 `session.create → session.created → computer.commands → computer.command.results` 全链路，命令仍只产生 dry-run 结果。bridge 测试共 17 项通过，workspace fmt/Clippy/tests 通过。官方 Freefall brain、远程/TLS、进程生命周期和桌面能力仍未完成。
 - [ ] **Step 3: 实现仅 dry-run 的协议原型**
 
 用 Freefall 官方 fake backend 或 fake brain 验证任务创建、事件回传、动作预览、confirm、拒绝/超时、cancel/stop 与 UI 模型映射；默认保持 dry-run，不调用真实屏幕或输入。

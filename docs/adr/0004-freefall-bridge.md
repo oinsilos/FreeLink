@@ -37,7 +37,7 @@ FreeLink 第一版 `fl_agent_bridge` 只实现可测试的 Freefall dry-run 协�
 
 ## 传输切片
 
-已在同一 `Transport` trait 上实现 loopback `WebSocketTransport`：连接入口只接受 `ws://localhost` 或 loopback IP，异步建立连接后以阻塞式 trait 方法收发文本，连接建立和 WebSocket IO 均有 deadline；非 loopback 主机直接拒绝。真实 loopback server 契约测试验证文本双向交换和非 loopback 拒绝。该实现仍只允许 loopback，不等于远程 brain、TLS 或进程托管已完成。
+已在同一 `Transport` trait 上实现 loopback `WebSocketTransport`：连接入口只接受 `ws://localhost` 或 loopback IP，异步建立连接后以阻塞式 trait 方法收发文本，连接建立和 WebSocket IO 均有 deadline；非 loopback 主机直接拒绝。真实 loopback server 契约测试之外，新增 `AgentBridge` 端到端 loopback 测试：真实 WebSocket 上验证 `session.create → session.created → computer.commands → computer.command.results`，命令只产生 dry-run 结果且不执行。
 
 Windows 本地 bridge 契约测试 17 项通过：默认 dry-run/Deny、握手状态转换、dry-run 计划与结果、confirm 自动拒绝、幂等 stop 并拒绝迟到命令、cancel 阻止迟到命令、严格 envelope/payload 解码、错误方向拒绝、内存传输 FIFO/关闭/超时、bridge pump handshake/命令回传/stop 后传输关闭，以及真实 loopback WebSocket 文本双向交换和非 loopback 拒绝。workspace fmt、Clippy `-D warnings` 和 tests 通过。
 
@@ -45,4 +45,4 @@ Windows 本地 bridge 契约测试 17 项通过：默认 dry-run/Deny、握手�
 
 ## 后续门槛
 
-进入真实 IPC 前必须补充：loopback WebSocket handshake、严格 envelope/payload 解码、握手超时、断开与 malformed event、进程生命周期、stop/cancel drain、事件顺序和日志脱敏测试。任何真实输入都必须先有显式 UI consent；默认拒绝策略不得通过环境变量、命令行或隐藏配置绕过。
+进入真实 brain IPC 前必须补充：握手超时、断开与 malformed event、进程生命周期、stop/cancel drain、事件顺序和日志脱敏测试。当前 loopback WebSocket 只证明 FreeLink transport 与测试 server 的互操作，不证明官方 Freefall brain 可启动或协议全量互操作。任何真实输入都必须先有显式 UI consent；默认拒绝策略不得通过环境变量、命令行或隐藏配置绕过。
