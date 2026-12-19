@@ -66,6 +66,55 @@ impl CredentialStore for WindowsCredentialStore {
     }
 }
 
+#[cfg(target_os = "linux")]
+fn linux_platform_error(error: keyring::Error) -> CredentialError {
+    match error {
+        keyring::Error::NoEntry => CredentialError::NotFound,
+        keyring::Error::Invalid(..) | keyring::Error::TooLong(..) => CredentialError::InvalidInput,
+        _ => CredentialError::Unavailable,
+    }
+}
+
+#[cfg(target_os = "linux")]
+pub struct LinuxCredentialStore;
+
+#[cfg(target_os = "linux")]
+impl LinuxCredentialStore {
+    fn entry(&self, key: &str) -> Result<keyring::Entry, CredentialError> {
+        if key.is_empty() || key.contains('\0') {
+            return Err(CredentialError::InvalidInput);
+        }
+        let credential = keyring::secret_service::SsCredential::new_with_target(
+            None,
+            "FreeLink/credentials",
+            &format!("FreeLink/{key}"),
+        )
+        .map_err(linux_platform_error)?;
+        Ok(keyring::Entry::new_with_credential(Box::new(credential)))
+    }
+}
+
+#[cfg(target_os = "linux")]
+impl CredentialStore for LinuxCredentialStore {
+    fn put(&self, key: &str, value: &[u8]) -> Result<(), CredentialError> {
+        self.entry(key)?
+            .set_secret(value)
+            .map_err(linux_platform_error)
+    }
+
+    fn get(&self, key: &str) -> Result<Vec<u8>, CredentialError> {
+        self.entry(key)?.get_secret().map_err(linux_platform_error)
+    }
+
+    fn delete(&self, key: &str) -> Result<bool, CredentialError> {
+        match self.entry(key)?.delete_credential() {
+            Ok(()) => Ok(true),
+            Err(keyring::Error::NoEntry) => Ok(false),
+            Err(error) => Err(linux_platform_error(error)),
+        }
+    }
+}
+
 #[derive(Default)]
 pub struct MemoryCredentialStore {
     values: Mutex<HashMap<String, Vec<u8>>>,

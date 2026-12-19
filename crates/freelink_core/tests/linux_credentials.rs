@@ -88,4 +88,5 @@ fn secret_service_round_trip_persists_across_instances() {
     assert!(store.delete(&key.0).unwrap());
     assert_eq!(store.get(&key.0), Err(CredentialError::NotFound));
     assert!(!store.delete(&key.0).unwrap());
+    assert!(store.delete(&other.0).unwrap());
 }

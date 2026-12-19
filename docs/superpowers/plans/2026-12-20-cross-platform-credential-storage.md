@@ -28,27 +28,25 @@
 
 **Files:** `crates/freelink_core/Cargo.toml`, `crates/freelink_core/src/credentials.rs`, `crates/freelink_core/tests/linux_credentials.rs`
 
-- [ ] **Step 1: 写 Linux 凭据契约测试**
+- [x] **Step 1: 写 Linux 凭据契约测试**
 
 测试用 `LinuxCredentialStore` 验证二进制值写/读、覆盖、不同键隔离、缺失键为 `NotFound`、两次删除结果 `true/false`、空键与含 NUL 键为 `InvalidInput`。测试仅在检测到明确配置的 Secret Service session 时执行真实后端用例；默认 Linux CI 启动隔离的 `dbus-run-session` 与 `gnome-keyring-daemon --unlock`，不使用开发者桌面钥匙串。
 
-- [ ] **Step 2: 确认红灯**
+- [x] **Step 2: 确认红灯**
 
-Run: `cargo test -p freelink_core --test linux_credentials --locked`
-Expected: 当前失败，原因是 `LinuxCredentialStore` 不存在（编译错误即此测试所需 API 缺失）。
+Linux 契约测试先于适配代码提交；CI run `50517348970` 的 Ubuntu Rust job `155874742329` 已确认在编译该测试时因 `E0432: unresolved import freelink_core::credentials::LinuxCredentialStore` 失败。Windows Rust 与三个 Flutter 构建 job 均通过；该运行是预期 API 缺失红灯，不是额度或网络失败。
 
-- [ ] **Step 3: 锁定 Linux-only 依赖配置**
+- [x] **Step 3: 锁定 Linux-only 依赖配置**
 
-查阅 keyring 3.6.3 features，给 Linux target 增加仅 Secret Service 实现所需 feature，禁用默认 feature；不得启用 `linux-native-async-persistent` 的明文文件后备或其他 backend。保留 Windows 的独立 target dependency 配置，避免依赖 feature 交叉污染。
+已锁定 keyring 3.6.3 的 `sync-secret-service` 与 `crypto-rust`。`cargo tree -p freelink_core -e features --target x86_64-unknown-linux-gnu` 显示这两个 feature 和 `dbus-secret-service`；没有启用 `linux-native`/keyutils fallback。Windows target 保持单独 `windows-native`。Windows 本机 Linux target 编译受 dart-sys 交叉编译 gcc 及 libdbus pkg-config sysroot 限制，不能视为 Linux 构建结果。
 
-- [ ] **Step 4: 实现最小后端**
+- [x] **Step 4: 实现最小后端**
 
-实现 service/account 均带 FreeLink namespace 的条目映射。将 `NoEntry` 映射为 `NotFound`、参数错误映射为 `InvalidInput`，其余服务不可用、锁定和 I/O 错误映射为 `Unavailable`。删除缺项返回 `Ok(false)`。不得把 value/平台错误详情写入日志。
+已添加 `LinuxCredentialStore`，明确构造 `SsCredential`（避免 keyring 全局默认 builder/mocking 选择），使用默认 collection，service 为 `FreeLink/credentials`、account 为 `FreeLink/<key>`；空键/NUL 键预先拒绝，`NoEntry`/参数错误按契约映射，其余错误统一 `Unavailable`。仅使用 Secret Service，无其他后备。
 
 - [ ] **Step 5: 运行 Linux 契约测试及质量门**
 
-Run: `cargo test -p freelink_core --test linux_credentials --locked`；`cargo clippy -p freelink_core --all-targets --locked -- -D warnings`；`cargo fmt --all -- --check`。
-Expected: 隔离 Secret Service 会话中真实 CRUD 测试全部通过；无服务测试明确得到 `Unavailable`，不会落盘回退。
+实现与 CI 已配置隔离 D-Bus 下的真实 CRUD 和无 Secret Service 子进程验证。Windows 本地通过 `cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets --locked -- -D warnings`、`cargo test --workspace --locked`；Linux 交叉编译因无 Linux GCC/sysroot 与 pkg-config 配置未能执行，WSL 无 Cargo。Secret Service 集成尚未由新 CI 验收。基线 workflow run `50517348970` 已确认 API 缺失红灯；Linux 专项通过后再勾选此步骤。
 
 ## Task 2：Android 原生 Keystore cipher
 
@@ -113,7 +111,7 @@ Expected: 当前没有 Android store 时失败；若设备不可用则记录为�
 
 - [ ] **Step 3: CI 配置**
 
-Linux job 安装并启动私有 D-Bus/Secret Service daemon，导出会话环境后运行 Linux 凭据集成测试。Android job 执行 unit tests、APK 构建；若无 Android emulator runner，设备 Keystore 测试标为未验证，不以 APK build 替代。
+Ubuntu Rust job 配置安装 `libdbus-1-dev`/`pkg-config`，运行无服务检查、隔离 D-Bus + Gnome Keyring CRUD 检查，并隔离 XDG 数据及运行目录。Flutter 的 Linux/APK jobs 同样安装主机 Rust 构建所需 D-Bus 开发库。实际新 CI 运行尚未开始。Android job 还未完成 unit 检查配置。
 
 - [ ] **Step 4: 全量门禁**
 

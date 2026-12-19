@@ -1,6 +1,6 @@
 # ADR 0006：数据模型、迁移与隐私边界
 
-- 状态：schema v1、SQLite snapshot 持久化/清理、内存凭据及 Windows 原生凭据适配已验证；Android/Linux 凭据适配和完整产品验收待完成
+- 状态：schema v1、SQLite snapshot 持久化/清理、内存凭据及 Windows 原生凭据适配已验证；Linux Secret Service 实现已落地但 Linux CI 未验收；Android 凭据适配和完整产品验收待完成
 - 日期：2026-12-19
 
 ## 决策
@@ -13,7 +13,7 @@ FreeLink 的数据层以显式 `schema_version` 开始。当前 v1 定义 `Devic
 
 ## 凭据边界
 
-`CredentialStore` 以 opaque bytes 和 key 为接口；`MemoryCredentialStore` 仅用于测试和协议原型，不是生产秘密存储。Windows 的 `WindowsCredentialStore` 固定依赖 `keyring 3.6.3`（MIT OR Apache-2.0），直接选用原生 `WinCredential`，避免默认后端被替换为内存 mock；使用 `FreeLink/credentials/` target 前缀，按当前 Windows 用户存储，不进行应用内加密或明文文件回退。系统库错误映射成不含 key/value 的 `InvalidInput` 或 `Unavailable`；缺失返回 `NotFound`，重复删除返回 false。key 是非敏感标识，不能包含 token 或用户秘密。Android Keystore/EncryptedSharedPreferences 与 Linux Secret Service 适配器仍未实现。
+`CredentialStore` 以 opaque bytes 和 key 为接口；`MemoryCredentialStore` 仅用于测试和协议原型，不是生产秘密存储。Windows 的 `WindowsCredentialStore` 固定依赖 `keyring 3.6.3`（MIT OR Apache-2.0），直接选用原生 `WinCredential`，避免默认后端被替换为内存 mock；使用 `FreeLink/credentials/` target 前缀，按当前 Windows 用户存储，不进行应用内加密或明文文件回退。Linux 的 `LinuxCredentialStore` 固定启用 keyring `sync-secret-service` + `crypto-rust`，显式构造 Secret Service credential，使用默认 collection，service `FreeLink/credentials` 和 account `FreeLink/<key>`；不启用 keyutils 或文件后备。两端系统库错误均映射为不含 key/value 的 `InvalidInput` 或 `Unavailable`；缺失返回 `NotFound`，删除缺项返回 false。key 是非敏感标识，不能包含 token 或用户秘密。Android Keystore 凭据适配仍未实现。
 
 ## 已验证
 
@@ -32,7 +32,7 @@ FreeLink 的数据层以显式 `schema_version` 开始。当前 v1 定义 `Devic
 - SQLite 保存和读取都会递归拒绝 `token`、`screen_text`、`raw_audio`、`fullscreen_screenshot` 字段；测试覆盖顶层及嵌套字段，拒绝写入不会覆盖现有快照。
 - 任务清理现在可通过 `SqliteStore::cleanup_task_with_artifacts` 同步清除数据库中的任务/路径观测与受限工件目录；仅允许 `cache/<task_id>`、`media/<task_id>`、`temp/<task_id>`，拒绝空 ID、分隔符、NUL、符号链接区域和非目录目标。未知区域及其他任务保留。该机制清理应用管理的临时工件，不证明磁盘取证意义上的安全擦除。
 - Store 写入侧同样校验引用：`open_session`、`add_task`、`record_audit` 返回 `Result`，拒绝未知父实体；路径观测拒绝未知任务。
-- SQLite 15 项测试、工件清理 4 项测试通过；Store 恢复/迁移测试 18 项通过；成功路径在关闭连接后显式删除临时数据库。Windows Rust workspace 合计 83 项测试通过（另有 1 个仅供子进程调用的 ignored helper）、Clippy `-D warnings` 通过。
+- SQLite 15 项测试、工件清理 4 项测试通过；Store 恢复/迁移测试 18 项通过；成功路径在关闭连接后显式删除临时数据库。Windows Rust workspace 合计 83 项测试通过（另有 1 个仅供子进程调用的 ignored helper）、Clippy `-D warnings` 通过。Linux store 已实现并配置 Ubuntu 隔离 D-Bus 测试，仍待 Linux CI 实际通过作为平台证据。
 - 真实 SQLite 读事务阻塞提交的测试确认：提交失败保留旧快照，释放读锁后原连接可重试写入，重开仍能读取新快照；外部 SQL 插入嵌套敏感字段后，读取接口也会拒绝。
 
-当前 `Store` snapshot 已支持完整实体恢复和 schema v0→v1 前滚迁移；SQLite 持久化原型仍不是完整的生产数据库迁移系统：尚需磁盘故障恢复和并发压力验证。当前 SQLite 测试不证明磁盘取证意义上的秘密不可恢复，也不涵盖 Android/Linux 平台。任务工件清理覆盖应用管理的临时目录，不是安全擦除。仍需实现 Android Keystore/EncryptedSharedPreferences、Linux Secret Service 的生产凭据适配器及完整产品验收。
+当前 `Store` snapshot 已支持完整实体恢复和 schema v0→v1 前滚迁移；SQLite 持久化原型仍不是完整的生产数据库迁移系统：尚需磁盘故障恢复和并发压力验证。当前 SQLite 测试不证明磁盘取证意义上的秘密不可恢复，也不涵盖 Android/Linux 平台。任务工件清理覆盖应用管理的临时目录，不是安全擦除。Android Keystore 生产凭据适配和完整产品验收仍待实现；Linux Secret Service 适配已写入，实际系统行为待 CI 验证。
