@@ -182,9 +182,9 @@ dry-run 事件契约测试通过；断开/停止后不再有后续操作；高�
 - [ ] **Step 1: 比较候选 FRB 版本**
 
 对照 RustDesk 当前 pinned `flutter_rust_bridge 1.80.1` 与当前 FRB 支持的 Flutter/Dart/Rust 工具版本；用独立 hello-bridge 分支分别生成并构建 Windows x64 + Android arm64，确认生成代码、绑定生成器、Gradle/CMake/NDK、Rust edition 兼容。选定一个并锁 Cargo.lock/pubspec.lock；不要混用 RustDesk v1 API 与 FRB 新版生成器。**进度：** FRB 2.13.0 已按 pubspec / Cargo 锁定；`dart-opaque` 是生成 I/O handler 所需运行特性，CI 显式启用以避免 manifest `default-features=false` 时运行特性未传播给 native assets hook；Windows Flutter bridge 测试通过，Android Rust ARM64 release `.so` 交叉构建通过。Android APK / 实机 FRB 往返另由 CI 和设备验收。
-- [ ] **Step 2: 写 Rust 核心测试**
+- [x] **Step 2: 写 Rust 核心测试**
 
-为 `freelink_core` 建立单元测试：创建会话模型、订阅事件、取消任务、序列化稳定状态；所有代码通过 Rust tests 验证。**当前覆盖：** FRB `core_version()` / Rust workspace version contract；会话模型、事件与取消逻辑仍未实现。
+已新增 `crates/freelink_core/tests/session_model.rs`，覆盖创建会话、订阅事件、任务取消幂等性、取消事件和稳定 JSON snapshot；3 项测试通过。
 - [ ] **Step 3: 接入 Flutter 示例页**
 
 显示核心版本与状态、订阅 Rust 事件并取消订阅；Flutter 集成测试验证 Rust 返回值和异步事件。桥接层只暴露 FreeLink DTO，不把 RustDesk/Freefall 内部结构直接泄露给 UI。

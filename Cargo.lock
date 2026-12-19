@@ -776,6 +776,9 @@ name = "freelink_core"
 version = "0.1.0"
 dependencies = [
  "flutter_rust_bridge",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
