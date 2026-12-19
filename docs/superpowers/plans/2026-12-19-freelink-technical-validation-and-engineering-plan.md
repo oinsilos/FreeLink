@@ -120,7 +120,7 @@
 先为统一 API 定义可替换测试实现：设备启动/停止、创建连接、接收视频帧、发送输入、剪贴板事件、文件传输/校验、连接选路状态。Contract test 使用内存 fake，不要求网络或屏幕权限；测试必须覆盖取消与断连状态。
 - [x] **Step 3: 试接一个最小真实 RustDesk crate**
 
-已按用户批准的 TCP 分帧首切片，将真实 `hbb_common` 固定到 `4aa4ed26519b15ede45ca3fa5b955c687b4cd3ae`（RustDesk 基线 `e52d5a3c74c51fd0bd2862835576f529fb366940` 的子模块）。`fl_transport::Connection` 包装上游 `FramedStream`，提供明确端点连接、发送、带超时接收及消费式关闭；runtime 由调用方管理，不调用上游自动选路或全局代理配置。先运行缺少 `Connection` 的契约测试，确认失败后实现；Windows 本地五项真实 loopback 测试通过：双向多消息（含空帧与 64 KiB）、对端关闭、接收超时后恢复、取消空闲接收后恢复、与上游原始 `FramedStream` 互操作。`cargo fmt --all`、workspace Clippy `-D warnings`、workspace tests 均通过。该 crate 尚未连接 Flutter core；不代表 LAN 双机、身份认证/加密会话、hbbs/hbbr、画面、输入或文件能力完成。Step 2 全能力契约与 Step 5 验收门仍未完成。
+已按用户批准的 TCP 分帧首切片，将真实 `hbb_common` 固定到 `4aa4ed26519b15ede45ca3fa5b955c687b4cd3ae`（RustDesk 基线 `e52d5a3c74c51fd0bd2862835576f529fb366940` 的子模块）。`fl_transport::Connection` 包装上游 `FramedStream`，提供明确端点连接、发送、带超时接收及消费式关闭；runtime 由调用方管理，不调用上游自动选路或全局代理配置。先运行缺少 `Connection` 的契约测试，确认失败后实现；Windows 本地九项真实 loopback 测试通过：双向多消息（含空帧与 64 KiB）、对端关闭、接收超时后恢复、取消空闲接收后恢复、半帧在超时后恢复、半帧在取消后恢复、截断帧报错、连接被拒绝报错、与上游原始 `FramedStream` 互操作。`cargo fmt --all`、workspace Clippy `-D warnings`、workspace tests 均通过。该 crate 尚未连接 Flutter core；不代表 LAN 双机、身份认证/加密会话、hbbs/hbbr、画面、输入或文件能力完成。Step 2 全能力契约与 Step 5 验收门仍未完成。
 
 按依赖图选择风险最低且与传输链路相关的 crate，接入工作区并执行 Windows `cargo test`/`cargo check`。不要一次性搬完整 RustDesk Flutter 客户端、配置/账号、服务器代码。
 - [ ] **Step 4: 评估直接依赖 vs 源码适配 fork**

@@ -1,6 +1,9 @@
 use fl_transport::Connection;
 use std::{io::ErrorKind, time::Duration};
-use tokio::net::{TcpListener, TcpStream};
+use tokio::{
+    io::AsyncWriteExt,
+    net::{TcpListener, TcpStream},
+};
 
 async fn pair() -> (Connection, Connection) {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -61,6 +64,73 @@ async fn cancelling_receive_keeps_connection_usable() {
     assert_eq!(
         server.receive(Duration::from_secs(2)).await.unwrap(),
         Some(b"after-cancel".to_vec())
+    );
+}
+
+#[tokio::test]
+async fn partial_frame_survives_receive_timeout() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let mut sender = TcpStream::connect(listener.local_addr().unwrap())
+        .await
+        .unwrap();
+    let mut receiver = Connection::from_stream(listener.accept().await.unwrap().0).unwrap();
+    sender.write_all(&[12, b'a']).await.unwrap();
+    assert_eq!(
+        receiver
+            .receive(Duration::from_millis(20))
+            .await
+            .unwrap_err()
+            .kind(),
+        ErrorKind::TimedOut
+    );
+    sender.write_all(b"bc").await.unwrap();
+    assert_eq!(
+        receiver.receive(Duration::from_secs(2)).await.unwrap(),
+        Some(b"abc".to_vec())
+    );
+}
+
+#[tokio::test]
+async fn partial_frame_survives_receive_cancellation() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let mut sender = TcpStream::connect(listener.local_addr().unwrap())
+        .await
+        .unwrap();
+    let mut receiver = Connection::from_stream(listener.accept().await.unwrap().0).unwrap();
+    sender.write_all(&[12, b'a']).await.unwrap();
+    tokio::select! {
+        biased;
+        result = receiver.receive(Duration::from_secs(2)) => panic!("unexpected receive: {result:?}"),
+        _ = tokio::time::sleep(Duration::from_millis(20)) => {}
+    }
+    sender.write_all(b"bc").await.unwrap();
+    assert_eq!(
+        receiver.receive(Duration::from_secs(2)).await.unwrap(),
+        Some(b"abc".to_vec())
+    );
+}
+
+#[tokio::test]
+async fn truncated_frame_is_not_reported_as_clean_close() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let mut sender = TcpStream::connect(listener.local_addr().unwrap())
+        .await
+        .unwrap();
+    let mut receiver = Connection::from_stream(listener.accept().await.unwrap().0).unwrap();
+    sender.write_all(&[12, b'a']).await.unwrap();
+    drop(sender);
+    assert!(receiver.receive(Duration::from_secs(2)).await.is_err());
+}
+
+#[tokio::test]
+async fn refused_connection_returns_error() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    drop(listener);
+    assert!(
+        Connection::connect(address, Duration::from_secs(2))
+            .await
+            .is_err()
     );
 }
 
