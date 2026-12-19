@@ -23,8 +23,7 @@ FreeLink 的数据层以显式 `schema_version` 开始。当前 v1 定义 `Devic
 - 默认策略关闭原始音频和全屏截图留存。
 - `CredentialStore` 内存适配器支持 opaque bytes 的 put/get/delete、显式缺失语义和重复删除语义；凭据不会进入 Store snapshot。
 - 7 项迁移/隐私/凭据测试通过；凭据测试覆盖覆盖写入、二进制字节、值所有权及 key/实例隔离。workspace Clippy 和 Rust 全量 tests 通过。
-- 已建立并验证 `DataPathObservation` 最小事实模型：覆盖 local transcription、cloud provider、screen capture、live streaming 四类路径，分别记录目的端、字段和 `planned/sent/failed` 状态；记录只保存字段名，不保存 token、原始音频、截图或屏幕文本。
-- 路径生命周期记录开始/停止时间；停止幂等，停止后拒绝迟到观测，且停止时间早于开始时间会被拒绝。该模型验证的是本地观测契约，不代表真实 Provider、采集器或网络发送已接入。
+- `DataPathObservation` 已接入 `Store` snapshot；`AuditEvent::from_path` 从同一 `DataPath` 生成脱敏审计事实，测试确认 snapshot 与 audit 的目的端和状态一致，未结束的 observation 不允许写入 Store。- 路径生命周期记录开始/停止时间；停止幂等，停止后拒绝迟到观测，且停止时间早于开始时间会被拒绝。该模型验证的是本地观测契约，不代表真实 Provider、采集器或网络发送已接入。
 
 - Rust workspace 46 项测试通过（另有 1 个仅供子进程调用的 ignored helper）、Clippy `-D warnings` 和 fmt 检查通过。Windows 测试通过 cfg 在其他平台排除，不将其视为 Linux/Android 验证。
 

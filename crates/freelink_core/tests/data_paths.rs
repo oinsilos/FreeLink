@@ -1,6 +1,7 @@
 use freelink_core::model::{
-    DataPath, DataPathKind, DataPathObservation, DataTransferState, SessionLifecycle,
+    AuditEvent, DataPath, DataPathKind, DataPathObservation, DataTransferState, SessionLifecycle,
 };
+use freelink_core::store::Store;
 
 #[test]
 fn records_actual_path_facts_without_sensitive_payloads() {
@@ -52,6 +53,32 @@ fn records_actual_path_facts_without_sensitive_payloads() {
     assert!(!json.contains("screen secret text"));
 }
 
+#[test]
+fn store_snapshot_and_audit_share_observed_path_facts() {
+    let mut store = Store::new();
+    let observation = DataPathObservation::new("task-1".into(), 1_000);
+    let path = DataPath::sent(
+        DataPathKind::CloudProvider,
+        "provider.example".into(),
+        vec!["transcript.text".into()],
+    );
+    let mut observation = observation;
+    observation.record(path.clone()).unwrap();
+    observation.stop(1_250).unwrap();
+    store.record_path_observation(observation).unwrap();
+    let audit = AuditEvent::from_path("session-1".into(), &path);
+    store.record_audit(audit);
+
+    let snapshot = store.snapshot_json().unwrap();
+    assert_eq!(snapshot["path_observations"][0]["task_id"], "task-1");
+    assert_eq!(
+        snapshot["path_observations"][0]["paths"][0]["destination"],
+        "provider.example"
+    );
+    assert_eq!(snapshot["audit_events"][0]["kind"], "data_path.sent");
+    assert_eq!(snapshot["audit_events"][0]["provider"], "provider.example");
+    assert_eq!(snapshot["audit_events"][0]["redacted"], true);
+}
 #[test]
 fn lifecycle_is_ordered_and_stop_is_idempotent() {
     let mut lifecycle = SessionLifecycle::new(1_000);

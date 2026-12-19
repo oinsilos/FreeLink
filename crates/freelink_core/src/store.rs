@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use serde_json::{Value, json};
 use thiserror::Error;
 
-use crate::model::{AuditEvent, Device, SessionRecord, TaskRecord};
+use crate::model::{AuditEvent, DataPathObservation, Device, SessionRecord, TaskRecord};
 
 pub const CURRENT_SCHEMA_VERSION: u64 = 1;
 
@@ -21,6 +21,7 @@ pub struct Store {
     sessions: HashMap<String, SessionRecord>,
     tasks: HashMap<String, TaskRecord>,
     audits: Vec<AuditEvent>,
+    path_observations: Vec<DataPathObservation>,
 }
 
 impl Store {
@@ -47,6 +48,17 @@ impl Store {
         self.audits.push(event);
     }
 
+    pub fn record_path_observation(
+        &mut self,
+        observation: DataPathObservation,
+    ) -> Result<(), StoreError> {
+        if observation.stopped_at.is_none() {
+            return Err(StoreError::InvalidSnapshot);
+        }
+        self.path_observations.push(observation);
+        Ok(())
+    }
+
     pub fn snapshot_json(&self) -> Result<Value, StoreError> {
         Ok(json!({
             "schema_version": CURRENT_SCHEMA_VERSION,
@@ -54,6 +66,7 @@ impl Store {
             "sessions": self.sessions.values().collect::<Vec<_>>(),
             "tasks": self.tasks.values().collect::<Vec<_>>(),
             "audit_events": self.audits,
+            "path_observations": self.path_observations,
         }))
     }
 

@@ -69,6 +69,19 @@ impl AuditEvent {
         }
     }
 
+    pub fn from_path(session_id: String, path: &DataPath) -> Self {
+        Self {
+            id: format!(
+                "audit-data-path-{}-{}",
+                path.kind.as_str(),
+                path.destination
+            ),
+            session_id,
+            kind: format!("data_path.{}", path.state.as_str()),
+            provider: Some(path.destination.clone()),
+            redacted: true,
+        }
+    }
     pub fn provider_call(
         session_id: String,
         provider: String,
