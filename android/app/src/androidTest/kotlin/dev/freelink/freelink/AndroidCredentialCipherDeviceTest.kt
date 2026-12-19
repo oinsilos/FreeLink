@@ -11,7 +11,9 @@ class AndroidCredentialCipherDeviceTest : AndroidTestCase() {
         val value = byteArrayOf(0, -1, 17)
         val first = cipher.encrypt(identity, value)
         val second = cipher.encrypt(identity, value)
-        assertFalse(CredentialEnvelope.decode(first).iv.contentEquals(CredentialEnvelope.decode(second).iv))
+        assertFalse(
+            CredentialEnvelope.decode(first).iv.contentEquals(CredentialEnvelope.decode(second).iv),
+        )
         assertTrue(value.contentEquals(AndroidCredentialCipher().decrypt(identity, first)))
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         assertNull(keyStore.getKey(AndroidCredentialCipher.KEY_ALIAS, null).encoded)
