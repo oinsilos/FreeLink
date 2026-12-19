@@ -21,8 +21,12 @@ pub fn create_session_snapshot(peer_id: String) -> String {
 pub fn cancel_task_preview() -> bool {
     let mut manager = SessionManager::new();
     let session = manager.create_session("preview".into());
-    let task = session.start_task("preview".into()).expect("preview task should start");
-    manager.cancel_task(session.id(), task).expect("preview task should cancel")
+    let task = session
+        .start_task("preview".into())
+        .expect("preview task should start");
+    manager
+        .cancel_task(session.id(), task)
+        .expect("preview task should cancel")
 }
 
 pub type TaskId = u64;
