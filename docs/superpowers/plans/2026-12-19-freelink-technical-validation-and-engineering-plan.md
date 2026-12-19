@@ -208,12 +208,12 @@ dry-run 事件契约测试通过；断开/停止后不再有后续操作；高�
 - [ ] **Step 2: 凭据库实验**
 
 已实现并验证核心 `CredentialStore` 抽象及 `MemoryCredentialStore` 测试适配器：凭据以 opaque bytes 按 key 存取，缺失和重复删除有显式语义，且不会进入 `Store` snapshot。该内存适配器仅用于测试/协议原型，不代表生产秘密存储。Windows 已通过固定 `keyring 3.6.3` 的原生 Credential Manager 实现 `WindowsCredentialStore`，本机真实系统测试覆盖二进制、覆盖、跨实例读取、独立子进程读取/覆盖/删除、缺失、删除、输入限制和清理；workspace 46 项测试及 fmt/Clippy 通过。Android Keystore/EncryptedSharedPreferences、Linux Secret Service 平台适配器仍未完成；Windows 的重启、多用户和实际应用调用仍待验证，因此本步骤保持未完成。
-- [x] **Step 3: 数据路径一致性测试**
+- [ ] **Step 3: 数据路径一致性测试**
 
 已建立 `DataPathObservation` 本地事实模型和契约测试：覆盖 local transcription、cloud provider、screen capture、live streaming 四类路径，记录实际观测的目的端、字段及 `planned/sent/failed` 状态；以开始/停止时间约束生命周期，停止后拒绝迟到观测。模型只记录字段名，不保存 token、音频、截图或屏幕文本。当前是核心观测契约，尚未接入真实 Provider、采集器、直播网络或 UI 文案，因此不宣称真实数据路径一致性已验收。
 - [ ] **Step 4: 验收**
 
-已实现并验证 SQLite snapshot 原型：固定 schema version、重开读取、未来版本拒绝且不覆盖既有数据，以及只删除指定 task/path observation 的清理契约。仍需真正的前滚 migration、启动恢复实体模型、事务故障恢复、秘密字段磁盘不落盘验证、缓存和临时媒体清理，以及全产品验收。
+已实现并验证 SQLite snapshot 原型、Store 启动恢复、schema v0→v1 前滚迁移和受限工件清理：固定 schema version、重开读取、事务内拒绝覆盖已有未来版本、SQL/JSON 版本一致性和损坏字段错误返回；`Store::load_snapshot` 会在校验后原子恢复实体；`SqliteStore::cleanup_task_with_artifacts` 同步清理任务数据与 `cache/media/temp/<task_id>`，拒绝路径穿越、符号链接区域和非目录目标。SQLite 9 项、工件清理 4 项、Store 恢复/迁移 10 项回归测试和 Rust workspace 68 项测试通过（另有 1 项 ignored 子进程 helper）。事务失败路径尝试回滚，已覆盖读取 prepare 失败后恢复写入；提交失败、磁盘故障、并发压力和磁盘取证意义上的安全擦除尚未验证。仍需全产品验收。
 
 ### Task 7：端到端 LAN 与中继/服务器决策
 

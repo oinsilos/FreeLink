@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use serde::Deserialize;
 use serde_json::{Value, json};
 use thiserror::Error;
 
@@ -13,6 +14,15 @@ pub enum StoreError {
     UnsupportedSchema,
     #[error("invalid snapshot")]
     InvalidSnapshot,
+}
+
+#[derive(Deserialize)]
+struct SnapshotEntities {
+    devices: Vec<Device>,
+    sessions: Vec<SessionRecord>,
+    tasks: Vec<TaskRecord>,
+    audit_events: Vec<AuditEvent>,
+    path_observations: Vec<DataPathObservation>,
 }
 
 #[derive(Default)]
@@ -70,7 +80,7 @@ impl Store {
         }))
     }
 
-    pub fn load_snapshot(&self, snapshot: Value) -> Result<(), StoreError> {
+    pub fn migrate_snapshot(mut snapshot: Value) -> Result<Value, StoreError> {
         let version = snapshot
             .get("schema_version")
             .and_then(Value::as_u64)
@@ -78,6 +88,47 @@ impl Store {
         if version > CURRENT_SCHEMA_VERSION {
             return Err(StoreError::UnsupportedSchema);
         }
+        if version == 0 {
+            let object = snapshot
+                .as_object_mut()
+                .ok_or(StoreError::InvalidSnapshot)?;
+            object.insert("schema_version".into(), json!(CURRENT_SCHEMA_VERSION));
+            object
+                .entry("path_observations")
+                .or_insert_with(|| json!([]));
+        }
+        Ok(snapshot)
+    }
+
+    pub fn load_snapshot(&mut self, snapshot: Value) -> Result<(), StoreError> {
+        let snapshot = Self::migrate_snapshot(snapshot)?;
+        let entities: SnapshotEntities =
+            serde_json::from_value(snapshot).map_err(|_| StoreError::InvalidSnapshot)?;
+        let mut restored = Self::new();
+        for device in entities.devices {
+            if restored.devices.insert(device.id.clone(), device).is_some() {
+                return Err(StoreError::InvalidSnapshot);
+            }
+        }
+        for session in entities.sessions {
+            if restored
+                .sessions
+                .insert(session.id.clone(), session)
+                .is_some()
+            {
+                return Err(StoreError::InvalidSnapshot);
+            }
+        }
+        for task in entities.tasks {
+            if restored.tasks.insert(task.id.clone(), task).is_some() {
+                return Err(StoreError::InvalidSnapshot);
+            }
+        }
+        restored.audits = entities.audit_events;
+        for observation in entities.path_observations {
+            restored.record_path_observation(observation)?;
+        }
+        *self = restored;
         Ok(())
     }
 }

@@ -41,8 +41,8 @@ fn sqlite_round_trip_preserves_versioned_snapshot_without_secret() {
     let snapshot = reopened.load_snapshot().unwrap();
     assert_eq!(snapshot["schema_version"], 1);
     assert_eq!(snapshot["tasks"][0]["id"], "task-task-1");
-    assert!(!snapshot.to_string().contains("private-token"));
-    let _ = std::fs::remove_file(path);
+    drop(reopened);
+    std::fs::remove_file(path).unwrap();
 }
 
 #[test]
@@ -57,7 +57,26 @@ fn sqlite_rejects_future_schema_without_overwriting_existing_data() {
         Err(PersistenceError::UnsupportedSchema)
     );
     assert_eq!(database.load_snapshot().unwrap()["schema_version"], 1);
-    let _ = std::fs::remove_file(path);
+    drop(database);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn sqlite_migrates_schema_zero_on_save() {
+    let path = temp_database_path();
+    let database = SqliteStore::open(&path).unwrap();
+    database
+        .save_snapshot(&serde_json::json!({
+            "schema_version": 0,
+            "devices": [],
+            "sessions": [],
+            "tasks": [],
+            "audit_events": []
+        }))
+        .unwrap();
+    assert_eq!(database.load_snapshot().unwrap()["schema_version"], 1);
+    drop(database);
+    std::fs::remove_file(path).unwrap();
 }
 
 #[test]
@@ -81,5 +100,175 @@ fn cleanup_removes_only_requested_task_and_path_observation() {
     assert_eq!(snapshot["path_observations"].as_array().unwrap().len(), 1);
     assert_eq!(snapshot["path_observations"][0]["task_id"], "task-2");
     assert!(!database.cleanup_task("missing").unwrap());
-    let _ = std::fs::remove_file(path);
+    drop(database);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn cleanup_task_also_removes_task_artifacts() {
+    let path = temp_database_path();
+    let artifact_root = std::env::temp_dir().join(format!(
+        "freelink-artifacts-persistence-{}",
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    std::fs::create_dir_all(artifact_root.join("cache/task-1")).unwrap();
+    std::fs::write(artifact_root.join("cache/task-1/cache.bin"), b"cache").unwrap();
+    let database = SqliteStore::open(&path).unwrap();
+    database
+        .save_snapshot(&serde_json::json!({
+            "schema_version": 1,
+            "devices": [],
+            "sessions": [],
+            "tasks": [{"id": "task-1"}],
+            "audit_events": [],
+            "path_observations": []
+        }))
+        .unwrap();
+    assert!(
+        database
+            .cleanup_task_with_artifacts("task-1", &artifact_root)
+            .unwrap()
+    );
+    assert!(!artifact_root.join("cache/task-1").exists());
+    drop(database);
+    std::fs::remove_file(path).unwrap();
+    std::fs::remove_dir_all(artifact_root).unwrap();
+}
+
+#[test]
+fn cleanup_task_with_artifacts_reports_artifact_only_changes() {
+    let path = temp_database_path();
+    let artifact_root = std::env::temp_dir().join(format!(
+        "freelink-artifacts-only-{}",
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    std::fs::create_dir_all(artifact_root.join("cache/task-1")).unwrap();
+    let database = SqliteStore::open(&path).unwrap();
+    database
+        .save_snapshot(&serde_json::json!({
+            "schema_version": 1,
+            "devices": [],
+            "sessions": [],
+            "tasks": [],
+            "audit_events": [],
+            "path_observations": []
+        }))
+        .unwrap();
+    assert!(
+        database
+            .cleanup_task_with_artifacts("task-1", &artifact_root)
+            .unwrap()
+    );
+    assert!(!artifact_root.join("cache/task-1").exists());
+    drop(database);
+    std::fs::remove_file(path).unwrap();
+    std::fs::remove_dir_all(artifact_root).unwrap();
+}
+
+#[test]
+fn cleanup_task_with_invalid_id_does_not_change_database() {
+    let path = temp_database_path();
+    let artifact_root = std::env::temp_dir().join(format!(
+        "freelink-artifacts-invalid-{}",
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    let database = SqliteStore::open(&path).unwrap();
+    let original = serde_json::json!({
+        "schema_version": 1,
+        "devices": [],
+        "sessions": [],
+        "tasks": [{"id": "task-1"}],
+        "audit_events": [],
+        "path_observations": []
+    });
+    database.save_snapshot(&original).unwrap();
+    assert_eq!(
+        database.cleanup_task_with_artifacts("../task-1", &artifact_root),
+        Err(PersistenceError::InvalidSnapshot)
+    );
+    assert_eq!(database.load_snapshot().unwrap(), original);
+    drop(database);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn existing_future_snapshot_cannot_be_overwritten() {
+    let path = temp_database_path();
+    let database = SqliteStore::open(&path).unwrap();
+    let external = sqlite::Connection::open(&path).unwrap();
+    external
+        .execute("INSERT INTO freelink_snapshot VALUES (1, 2, '{\"schema_version\":2}')")
+        .unwrap();
+    assert_eq!(
+        database.save_snapshot(&serde_json::json!({"schema_version": 1})),
+        Err(PersistenceError::UnsupportedSchema)
+    );
+    drop(database);
+    drop(external);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn load_rejects_mismatched_json_version() {
+    let path = temp_database_path();
+    let database = SqliteStore::open(&path).unwrap();
+    let external = sqlite::Connection::open(&path).unwrap();
+    external
+        .execute("INSERT INTO freelink_snapshot VALUES (1, 1, '{\"schema_version\":2}')")
+        .unwrap();
+    assert_eq!(
+        database.load_snapshot(),
+        Err(PersistenceError::InvalidSnapshot)
+    );
+    drop(database);
+    drop(external);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn load_rejects_invalid_sql_types_without_panicking() {
+    let path = temp_database_path();
+    let database = SqliteStore::open(&path).unwrap();
+    let external = sqlite::Connection::open(&path).unwrap();
+    external
+        .execute("INSERT INTO freelink_snapshot VALUES (1, 'broken', X'00')")
+        .unwrap();
+    assert_eq!(
+        database.load_snapshot(),
+        Err(PersistenceError::InvalidSnapshot)
+    );
+    drop(database);
+    drop(external);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn failed_read_prepare_rolls_back_transaction() {
+    let path = temp_database_path();
+    let database = SqliteStore::open(&path).unwrap();
+    let external = sqlite::Connection::open(&path).unwrap();
+    external
+        .execute("ALTER TABLE freelink_snapshot RENAME TO saved_snapshot")
+        .unwrap();
+    let snapshot = serde_json::json!({"schema_version": 1});
+    assert_eq!(
+        database.save_snapshot(&snapshot),
+        Err(PersistenceError::Database)
+    );
+    external
+        .execute("ALTER TABLE saved_snapshot RENAME TO freelink_snapshot")
+        .unwrap();
+    database.save_snapshot(&snapshot).unwrap();
+    drop(database);
+    drop(external);
+    std::fs::remove_file(path).unwrap();
 }

@@ -1,4 +1,5 @@
 pub mod api;
+pub mod artifact_cleanup;
 pub mod credentials;
 mod frb_generated;
 pub mod model;
