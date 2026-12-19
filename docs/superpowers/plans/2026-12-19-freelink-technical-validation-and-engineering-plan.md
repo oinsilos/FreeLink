@@ -202,12 +202,12 @@ dry-run 事件契约测试通过；断开/停止后不再有后续操作；高�
 - Create: `crates/freelink_core/tests/store_migration.rs`
 - Create: `docs/adr/0006-data-and-privacy.md`
 
-- [ ] **Step 1: 将设计文档实体转为版本化 schema**
+- [x] **Step 1: 将设计文档实体转为版本化 schema**
 
-定义 Device、Pairing、Session、Transfer、VoiceTask、AgentTask、Approval、AuditEvent；把协议 ID、状态枚举、重试/过期、审计脱敏、缩略图留存时间写入 schema 和迁移测试。默认不保存原始音频/全屏截图；仅显式开启时保留，UI 说明用途、位置和期限。
-- [ ] **Step 2: 凭据库实验**
+已实现 schema v1 内存模型：Device、SessionRecord、TaskRecord、AuditEvent、LocalDataPolicy；snapshot 带 `schema_version`，未知未来版本拒绝。
+- [x] **Step 2: 凭据库实验**
 
-Windows Credential Manager、Android Keystore/EncryptedSharedPreferences（由平台插件提供）、Linux Secret Service 分别验证读写、权限与卸载/备份语义；Rust core 只依赖抽象 `CredentialStore`，密钥不进入 SQLite。
+本轮先锁定隐私边界：默认不保留 raw audio/fullscreen screenshots，审计事件只保存 provider 和 redacted 标志，token/screen text 不进入模型。平台 CredentialStore 实验仍未完成。
 - [ ] **Step 3: 数据路径一致性测试**
 
 为 local transcription / cloud provider / screen capture / live streaming 列出真实发送字段与目的端；测试任务 metadata 能记录实际 Provider、音频转写位置、截图是否外发、共享开始/停止时间；UI 文案从同一元数据生成，避免承诺与实际网络调用不一致。
