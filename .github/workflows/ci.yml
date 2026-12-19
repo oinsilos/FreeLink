@@ -89,12 +89,6 @@ jobs:
       - name: Android Keystore JVM cipher tests (pre-emulator)
         if: matrix.platform == 'apk'
         run: android/gradlew -p android :app:testDebugUnitTest
-      - name: 启动 Android ADB 服务
-        if: matrix.platform == 'apk'
-        run: |
-          "$ANDROID_HOME/platform-tools/adb" kill-server || true
-          "$ANDROID_HOME/platform-tools/adb" start-server
-          "$ANDROID_HOME/platform-tools/adb" version
       - name: Android instrumentation 与进程重启集成测试
         if: matrix.platform == 'apk'
         uses: reactivecircus/android-emulator-runner@v2
