@@ -1,4 +1,7 @@
 #[test]
-fn core_version_matches_package_version() {
-    assert_eq!(freelink_core::version(), env!("CARGO_PKG_VERSION"));
+fn package_version_is_stable() {
+    assert_eq!(
+        freelink_core::api::core_version(),
+        env!("CARGO_PKG_VERSION")
+    );
 }

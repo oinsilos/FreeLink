@@ -2,7 +2,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 版本 | v2.2（技术验证基线 · 待 Sharkode 身份确认） |
+| 版本 | v2.2（技术验证基线 · Sharkode 来源已核实） |
 | 日期 | 2026-12-19 |
 | 定位 | 个人自用 / 开源项目 |
 | 产品形态 | 单一软件：统一 Flutter UI + 统一 Rust 内核；内嵌 RustDesk 传输引擎、Freefall 语音引擎；任务看板为 FreeLink 原生能力，Opensky 仅作快捷命令/安全交互参考 |
@@ -18,7 +18,7 @@ FreeLink 是一个**深度融合的单一远程协作软件**：一个安装包�
 
 - **RustDesk 提供传输核心**：屏幕采集、输入注入、编解码、文件传输、剪贴板、打洞与中继协议以源码模块形式进入 FreeLink 内核。
 - **Freefall 语音能力候选**：作为 FreeLink 语音任务引擎的上游候选，先验证协议、平台组件、打包与安全边界后再决定集成形态。
-- **Sharkode 参考状态**：此前将任务看板、语音草稿和远控入口归因于 Sharkode；当前核查仓库与该描述不符，因此任务看板暂按 FreeLink 原生能力设计。待用户确认正确参考项目后再判断是否调整交互来源；不引入未核实仓库的服务端或代码。
+- **Sharkode 参考状态**：已核实用户所指为 https://github.com/challmy/Sharkode，main 基线 `ed9a4f624f1165409e0ef5bc7ab6dfbff173deaa`，描述为手机接手电脑 Codex/Cursor 进度、语音与远控。FreeLink 仅参考通用交互并独立实现，不复制其源码或素材，不引入其服务端或运行时。
 - **Opensky 提供桌面语音交互参考**：借鉴轻量快捷命令、本机常用命令优先、模型执行路径可见、动作预览与明确停止语义；不引入 Opensky 运行时或代码，Freefall 仍是唯一语音 AI 操控引擎。
 
 核心目标：
@@ -26,7 +26,7 @@ FreeLink 是一个**深度融合的单一远程协作软件**：一个安装包�
 - **Windows/Linux/Android 双向互控**：Android ↔ 桌面、桌面 ↔ 桌面；Android 既可发起控制，也可在用户授权后作为被控端。
 - **文件互传**：统一文件通道，直连优先，支持文件夹、断点续传、校验与传输记录。
 - **语音操控**：以 Freefall 为唯一语音 AI 引擎候选（集成形态待验证）的语音/文本任务，经过草稿确认、本机明确快指令或读屏规划、动作预览/执行；支持任务状态回传、风险确认、数据路径提示与停止。
-- **Agent 任务看板**：这是 FreeLink 原生能力，查看电脑上 AI 任务（Freefall、Codex/Cursor 等）的进度、步骤和待处理提醒。此前拟借鉴的 Sharkode 任务看板尚未在已核验仓库中找到对应实现；收到正确仓库链接前，不将该能力归因于 Sharkode。
+- **Agent 任务看板**：这是 FreeLink 原生能力，查看电脑上 AI 任务（Freefall、Codex/Cursor 等）的进度、步骤和待处理提醒。参考已核实的 `challmy/Sharkode` 手机接手电脑任务的通用交互，独立实现，不复制其源码或素材。
 - **远程支持**：协助码、权限分级、限时会话、默认自动录制与受助方提示条。
 - **连接自由**：局域网可零服务器直连；公网支持 IPv6、打洞与已有虚拟局域网直连；`FreeLink Hub` 是可选的单二进制兜底，不是必需依赖。
 
@@ -49,7 +49,7 @@ FreeLink 是一个**深度融合的单一远程协作软件**：一个安装包�
 
 ### 1.3 非目标
 
-- 不做商业分发或企业内部使用（RustDesk 为 AGPL，整体以 AGPL-3.0 开源；Sharkode 项目身份与许可适用性待用户确认，本方案不依赖或复制该项目代码）。
+- 不做商业分发或企业内部使用（FreeLink 当前产品范围；RustDesk 融合后的发布方案按实际依赖/链接边界复核 AGPL-3.0 义务；Sharkode 仅作通用交互参考，不依赖或复制其源码/素材，其个人非商业许可不作为 FreeLink 的发布许可）。
 - 不重写远控协议、编解码与输入注入：基于 RustDesk 核心模块做深度融合，不保留外部 RustDesk 客户端作为产品依赖。
 - 不实现 iOS 或 macOS 客户端；首期只交付 Windows、Linux、Android。
 - 不内置或代管大模型：模型与 API Key 只保存在本机 FreeLink 设置中（系统钥匙串），由内置引擎读取。
@@ -66,14 +66,14 @@ FreeLink 是一个**深度融合的单一远程协作软件**：一个安装包�
 |---|---|---|---|
 | **RustDesk** | 跨平台远程桌面核心（采集、键鼠/触控、多显示器、剪贴板）、双向连接、文件传输、打洞/中继协议、Flutter UI 体系 | 上游支持 Android、iOS、Windows、macOS、Linux；本项目只吸收 Windows/Linux/Android 所需核心，iOS/macOS 不作为 FreeLink 客户端目标；Android 被控需 MediaProjection + 无障碍；Wayland/平台权限各有约束 | AGPL-3.0；**吸收核心模块**进入 `freelink-core`（`fl-transport`），整体产物按 AGPL-3.0 发布 |
 | **Freefall** | 语音 + 屏幕 AI Agent：读屏 → 规划 → 决策 → 安全门 → 键鼠执行；任意模型；MCP/CLI/本地 WebSocket；提供 macOS 客户端与 Windows/Linux Rust runner | 当前核查基线将 macOS 14+ Apple Silicon 标为正式支持，Windows/Linux 为 preview；Windows runner 默认 dry-run，Drive 模式目前拒绝，真实桌面端到端需单独验证 | MIT；作为 FreeLink 受管引擎集成的协议、进程边界与打包方式须原型验证，不预设可直接冻结打包 |
-| **Sharkode（待用户确认）** | 当前核查到的 `otivvito/sharkode` README 只描述密码存储小尝试，无法支持之前关于 AI 任务看板的结论 | 仓库身份与用户所指参考项目不一致，当前未确认存在用户所说的功能 | 暂不作为技术依赖或代码来源；任务看板暂定为 FreeLink 原生设计 |
+| **Sharkode（`challmy/Sharkode`）** | 手机接手电脑 Codex/Cursor 进度、语音与远控的通用交互参考 | 已核实 main：`ed9a4f624f1165409e0ef5bc7ab6dfbff173deaa`；此前 `otivvito/sharkode` 为误查历史，不是 FreeLink 依赖 | `LICENSE.md` 为《个人非商业使用许可协议》v1.0（2026-12-17），不是 MIT；仅参考通用交互，独立实现，不复制源码/素材 |
 | **Opensky** | 桌面语音/文本代理：本机明确快捷命令优先、模型规划、屏幕理解、动作执行与停止；支持多 Provider/本机处理路径 | 实验性桌面 Agent；平台与模型能力随版本变化；不承担 FreeLink 设备互控与任务看板传输 | MIT；**仅借鉴交互与命令路由原则**，不引入其运行时或代码，Freefall 保持唯一语音 AI 操控引擎 |
 
 ### 2.2 关键约束
 
 4. **Android 被控需要显式授权**：屏幕录制（MediaProjection）+ 无障碍服务 + 前台服务；不同厂商 ROM 可能有差异。Android 同时作为控制端；iOS/macOS 客户端不在产品范围。
 5. **Freefall 上游支持信息（仅作技术背景）**：当前核查版本将 macOS 14+ Apple Silicon 标为正式支持，Windows/Linux 有 Rust runner 但标为 preview；FreeLink 不因此扩展产品平台范围。Windows runner 默认 dry-run 且当前拒绝 Drive；各目标平台真实捕获、输入与集成能力必须按锁定 commit 验证，不以 README 或可编译代替运行验证。
-6. **Sharkode 身份待确认**：当前核查的 `otivvito/sharkode` 为密码存储小尝试（MIT），与先前描述的 AI 看板/WebRTC 不符。收到用户确认或正确仓库链接前，Sharkode 不作为技术依赖/交互来源；任务看板作为 FreeLink 原生设计。
+6. **Sharkode 来源与许可已核实**：`challmy/Sharkode` main 基线为 `ed9a4f624f1165409e0ef5bc7ab6dfbff173deaa`。`LICENSE.md`《个人非商业使用许可协议》v1.0（2026-12-17）允许个人阅读、编译、测试和修改，不可转授权；企业/团队业务用途和对外再分发需书面授权。FreeLink 仅参考通用交互并独立实现，不复制其源码/素材，不将该许可称为 MIT。
 7. **Freefall 许可与集成边界**：MIT；当前核查基线的 Windows/Linux runner 能力标为 preview，实际集成须以锁定版本协议和 Windows/Linux/Android 平台实测为准，不预设冻结打包方案。
 6. **深度融合与许可**：把 RustDesk 核心源码模块嵌入同一软件后，FreeLink 整体属于 AGPL-3.0 衍生作品，**整体发布须采用 AGPL-3.0**（此前选择的 MIT 只适用于"进程边界调用"的薄壳方案，与本架构冲突）。个人自用无分发义务；公开开源时需附完整源码与许可声明。
 7. **连接与服务器**：服务器不是必需（见 4.8）。局域网可零服务器直连；公网 P2P 取决于 NAT 类型与 IPv6；对称 NAT / 运营商 CGNAT / 企业防火墙下需要可选中继（Hub）或用户已有的虚拟局域网/内网穿透。`FreeLink Hub` 是可选单二进制组件。
@@ -99,7 +99,7 @@ FreeLink 是一个**深度融合的单一远程协作软件**：一个安装包�
 - **一个内核**：`freelink-core`（Rust）统一持有传输、身份与连接策略、会话与权限、语音引擎适配、任务监视与本地存储；Flutter UI 只通过 `flutter_rust_bridge` 调用。
 - **传输内嵌**：画面/输入/文件/剪贴板/打洞/中继全部由内核的 `fl-transport` 提供（源自 RustDesk 核心），不保留其独立界面与独立进程。
 - **语音集成待验证**：Freefall 上游提供 Python brain 与分平台组件；FreeLink 仅验证并支持 Windows/Linux/Android 所需的可行集成组合，macOS 客户端不在产品范围。优先以锁定协议做 dry-run 原型，再决定受管进程、协议适配或原生模块组合。
-- **项目来源状态**：RustDesk 提供传输融合候选，Freefall 提供语音 Agent 候选，Opensky 提供快捷命令与安全交互参考；Sharkode 所指仓库与先前描述不符，确认前不将任何交互或许可结论归因于 Sharkode。
+- **项目来源状态**：RustDesk 提供传输融合候选，Freefall 提供语音 Agent 候选，Opensky 提供快捷命令与安全交互参考；已核实的 `challmy/Sharkode` 仅提供手机接手电脑任务的通用交互参考，FreeLink 独立实现且不复制其源码或素材。
 - **连接策略内建**：内核自动按「局域网 → 虚拟局域网 → IPv6/IPv4 打洞 → Hub Relay」顺序选路；Hub 可选，不强制安装。
 
 ---
@@ -534,7 +534,7 @@ FreeLink 的语音能力聚焦一件事：**以 Freefall 为唯一语音 AI 操�
 
 ### 6.8 Agent 任务看板（FreeLink 原生能力）
 
-**任务看板为 FreeLink 原生能力**：显示电脑上的 AI 任务状态与步骤；此前方案提及的 Sharkode 任务看板和 WebRTC 轻通道并未在当前核验到的 `otivvito/sharkode` 仓库中证实，待用户确认正确参考项目后再决定是否更新交互来源。无论交互来源如何，任务数据与远控均使用 FreeLink 自身会话/传输架构。
+**任务看板为 FreeLink 原生能力**：显示电脑上的 AI 任务状态与步骤；已核实的 `challmy/Sharkode` 仅作手机接手电脑 Codex/Cursor 进度、语音与远控的通用交互参考，不复制其源码或素材。任务数据与远控均使用 FreeLink 自身会话/传输架构，不预设该参考项目的 WebRTC 等技术实现。
 
 **任务来源**
 
@@ -742,15 +742,15 @@ pub trait VoiceEngine {
 - 接收端校验 SHA-256 并写入收件箱；冲突自动重命名；结果写入传输历史与审计。
 - 手机分享菜单/桌面拖拽统一进入同一个传输队列。
 
-### 7.8 任务看板交互来源待确认
+### 7.8 任务看板交互来源与独立实现
 
-- 当前核查的 `otivvito/sharkode` 不是先前方案描述的 AI 任务看板项目；在身份确认前，不将 FreeLink 任务看板描述为借鉴 Sharkode。
-- 任务列表、状态聚合、通知直达、语音/远控接续由 FreeLink 原生实现；不依赖未确认的外部服务或代码。
+- 已核实 `challmy/Sharkode` 为用户所指的手机接手电脑任务参考项目；仅参考通用交互，不复制源码或素材。
+- 任务列表、状态聚合、通知直达、语音/远控接续由 FreeLink 原生实现；不依赖 Sharkode 的外部服务或代码。
 - 远控画面与输入统一走 `fl-transport`，不单独引入未经验证的 WebRTC 轻通道。
 
 ## 8. 界面设计（另行产出）
 
-本文档不包含逐页界面规格；页面与交互由浏览器草图确认。当前草图按任务流优先组织：手机首页以待回应、审批和运行中任务为主线，通知直达对应上下文；桌面端任务工作台在同一任务中聚合对话、进度、远控、语音和文件操作。界面参考 Opensky 的轻量快捷命令、本机常用命令优先、模型路径可见、动作预览和明确停止语义；此前方案提及的 Sharkode 通知直达、语音草稿与远控接续仅视为 FreeLink 的交互设计，暂不归因于该仓库，待用户确认正确参考项目。Freefall 是唯一语音 AI 执行候选，不引入 Opensky 运行时或代码。停止操作取消后续动作并结束实时共享，但不承诺撤销已送达应用的点击或按键；界面显示语音转写位置、所用 Provider、屏幕读取/共享状态和数据去向。
+本文档不包含逐页界面规格；页面与交互由浏览器草图确认。当前草图按任务流优先组织：手机首页以待回应、审批和运行中任务为主线，通知直达对应上下文；桌面端任务工作台在同一任务中聚合对话、进度、远控、语音和文件操作。界面参考 Opensky 的轻量快捷命令、本机常用命令优先、模型路径可见、动作预览和明确停止语义；Sharkode 仅以已核实的 `challmy/Sharkode` 为手机接手电脑进度、语音与远控的通用交互参考；通知直达、语音草稿与远控接续由 FreeLink 独立设计实现，不复制其源码或素材。Freefall 是唯一语音 AI 执行候选，不引入 Opensky 运行时或代码。停止操作取消后续动作并结束实时共享，但不承诺撤销已送达应用的点击或按键；界面显示语音转写位置、所用 Provider、屏幕读取/共享状态和数据去向。
 
 草图位置：`ui-sketch/index.html`（总览与界面清单）、`ui-sketch/mobile.html`（移动端）、`ui-sketch/desktop.html`（桌面端），用浏览器直接打开即可。D16 为快捷命令栏，D17 为执行审阅与停止；M11/M12 展示移动任务上下文、语音处理路径与共享状态。
 
@@ -835,7 +835,7 @@ pub trait VoiceEngine {
 | 恶意语音指令 / 提示注入 | Freefall 安全门 + 风险动作二次确认 + 危险操作"始终确认" + 任务来源审计 |
 | 文件篡改/投毒 | 端到端加密 + SHA-256 校验 + 单文件大小上限 + 仅信任设备自动接收 |
 | 设备丢失 | 远程撤销设备令牌、从信任列表移除、重新生成设备身份密钥 |
-| 依赖许可风险 | 依据实际静态/动态链接和分发方式复核许可；RustDesk AGPL-3.0 及 Freefall MIT 保留声明；Sharkode 当前仓库身份待用户确认，不复制未核实代码 |
+| 依赖许可风险 | 依据实际静态/动态链接和分发方式复核许可；RustDesk AGPL-3.0 及 Freefall MIT 保留声明；Sharkode 已核实为个人非商业许可，仅参考通用交互并独立实现，不复制源码/素材 |
 
 ### 10.4 隐私
 
@@ -850,7 +850,7 @@ pub trait VoiceEngine {
 |---|---|---|
 | RustDesk（核心模块） | AGPL-3.0 | **深度融合**：将传输核心以源码模块形式嵌入 `freelink-core`，因此 FreeLink 整体作为衍生作品须以 AGPL-3.0 发布；保留版权与许可声明，提供完整源码获取方式。若坚持 MIT/Apache 许可，只能退回"进程边界调用"的薄壳方案，与深度融合目标冲突 |
 | Freefall（Brain 与客户端组件） | MIT | 按锁定版本评估 Python brain 与各平台组件的分发/链接方式；保留版权与许可声明 |
-| Sharkode（当前候选 `otivvito/sharkode`） | MIT | README 描述密码存储尝试，与先前看板描述不符；确认前不作为技术或交互来源、不复制代码 |
+| Sharkode（`challmy/Sharkode`） | `LICENSE.md`：《个人非商业使用许可协议》v1.0，2026-12-17（非 MIT） | 允许个人阅读、编译、测试、修改，不可转授权；企业/团队业务用途及对外再分发需书面授权。FreeLink 仅参考通用交互并独立实现，不复制源码/素材、不作为依赖 |
 | FreeLink 自研部分（含整体产物） | AGPL-3.0（整体方案待复核） | 若深度融合 RustDesk 核心并采用该发布方案，需提供 AGPL-3.0 LICENSE 与对应完整源码；最终义务需按实际依赖/链接方式复核 |
 
 ---
@@ -958,7 +958,7 @@ services:
 | 连接方式 | **服务器非必需**：默认局域网/直连优先（LAN、虚拟局域网、IPv6、打洞），可选 `FreeLink Hub` 仅作发现/STUN/Relay/离线通知兜底；对称 NAT/CGNAT 下无 Hub 不保证直连 |
 | 多用户 | 当前单用户自托管；整体高解耦，预留多用户扩展（见 4.7） |
 | 语音 | Freefall 作为唯一语音 AI 操控候选；集成形态和各平台能力以锁定版本原型验证为准 |
-| 任务看板 | FreeLink 原生实现；此前 Sharkode 参考仓库身份待确认（见 6.8）；不预设 WebRTC 轻通道 |
+| 任务看板 | FreeLink 原生实现；`challmy/Sharkode` 来源已核实，仅参考通用交互、不复制源码/素材（见 6.8）；不预设 WebRTC 轻通道 |
 | 协助录制 | 默认开启，自动开始且不额外确认；受助方可一键停止/删除 |
 | 开源许可 | 发布整体方案待依赖/链接边界复核；若按深度融合 RustDesk 源码并 AGPL-3.0 发布，则遵循对应源码与网络服务条款；不能称为仅由 RustDesk 许可自动决定的法律结论 |
 | 界面 | 浏览器草图已完成并等待体验反馈 |
