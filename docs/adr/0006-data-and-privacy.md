@@ -22,8 +22,8 @@ FreeLink 的数据层以显式 `schema_version` 开始。当前 v1 定义 `Devic
 - 审计序列化不包含 token 或 screen text。
 - 默认策略关闭原始音频和全屏截图留存。
 - `CredentialStore` 内存适配器支持 opaque bytes 的 put/get/delete、显式缺失语义和重复删除语义；凭据不会进入 Store snapshot。
-- 6 项迁移/隐私/凭据测试、workspace Clippy 和 Rust 全量 tests 通过。
+- 7 项迁移/隐私/凭据测试通过；凭据测试覆盖覆盖写入、二进制字节、值所有权及 key/实例隔离。workspace Clippy 和 Rust 全量 tests 通过。
 
 ## 未完成门槛
 
-当前 `Store` 是内存原型，不是 SQLite 持久化。仍需实现前滚 migration、缓存清理、以及 Windows Credential Manager、Android Keystore/EncryptedSharedPreferences、Linux Secret Service 的生产 `CredentialStore` 适配器和平台语义验证。
+当前 `Store` 是内存原型，不是 SQLite 持久化。当前 snapshot 测试只证明独立凭据容器的值不出现在该 snapshot 中，不证明实际磁盘、日志或平台密钥链不泄漏。仍需实现前滚 migration、真实持久化路径的秘密字段不落盘验证、缓存清理、以及 Windows Credential Manager、Android Keystore/EncryptedSharedPreferences、Linux Secret Service 的生产 `CredentialStore` 适配器和平台语义验证。

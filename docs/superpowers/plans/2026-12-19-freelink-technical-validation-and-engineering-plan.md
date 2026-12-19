@@ -205,7 +205,7 @@ dry-run 事件契约测试通过；断开/停止后不再有后续操作；高�
 - [x] **Step 1: 将设计文档实体转为版本化 schema**
 
 已实现 schema v1 内存模型：Device、SessionRecord、TaskRecord、AuditEvent、LocalDataPolicy；snapshot 带 `schema_version`，未知未来版本拒绝。
-- [x] **Step 2: 凭据库实验**
+- [ ] **Step 2: 凭据库实验**
 
 已实现并验证核心 `CredentialStore` 抽象及 `MemoryCredentialStore` 测试适配器：凭据以 opaque bytes 按 key 存取，缺失和重复删除有显式语义，且不会进入 `Store` snapshot。该内存适配器仅用于测试/协议原型，不代表生产秘密存储。Windows Credential Manager、Android Keystore/EncryptedSharedPreferences、Linux Secret Service 平台适配器仍未完成。
 - [ ] **Step 3: 数据路径一致性测试**
