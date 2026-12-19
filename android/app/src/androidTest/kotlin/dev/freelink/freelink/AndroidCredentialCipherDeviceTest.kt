@@ -17,6 +17,8 @@ class AndroidCredentialCipherDeviceTest : AndroidTestCase() {
         assertTrue(value.contentEquals(AndroidCredentialCipher().decrypt(identity, first)))
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         assertNull(keyStore.getKey(AndroidCredentialCipher.KEY_ALIAS, null).encoded)
+        val fresh = AndroidCredentialCipher().encrypt(identity, value)
+        assertFalse(CredentialEnvelope.decode(first).iv.contentEquals(CredentialEnvelope.decode(fresh).iv))
     }
 
     fun testAuthenticationRejectsChangedCiphertextTagAndIdentity() {
