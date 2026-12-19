@@ -1,4 +1,8 @@
+mod transport;
+pub use transport::{MemTransport, Transport, TransportError, mem_pair};
+
 use serde::Deserialize;
+
 use serde_json::{Value, json};
 use thiserror::Error;
 

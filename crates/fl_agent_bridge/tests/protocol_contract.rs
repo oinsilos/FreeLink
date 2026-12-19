@@ -1,8 +1,38 @@
+use std::time::Duration;
+
 use fl_agent_bridge::{
-    AgentBridge, AgentEvent, BridgeState, ConfirmPolicy, FreefallEvent, decode_event,
+    AgentBridge, AgentEvent, BridgeState, ConfirmPolicy, FreefallEvent, decode_event, mem_pair,
 };
 use serde_json::json;
 
+#[test]
+fn memory_transport_preserves_order_and_close() {
+    let (mut left, mut right) = mem_pair();
+    left.send_text(r#"{"type":"session.created","data":{"session_id":"s1"}}"#.into())
+        .unwrap();
+    left.send_text(
+        r#"{"type":"computer.commands","data":{"task_id":"t1","commands":["echo"]}}"#.into(),
+    )
+    .unwrap();
+
+    assert_eq!(
+        right.recv(Duration::from_millis(10)).unwrap().unwrap(),
+        r#"{"type":"session.created","data":{"session_id":"s1"}}"#
+    );
+    assert_eq!(
+        right.recv(Duration::from_millis(10)).unwrap().unwrap(),
+        r#"{"type":"computer.commands","data":{"task_id":"t1","commands":["echo"]}}"#
+    );
+    left.close();
+    assert!(right.recv(Duration::from_millis(10)).unwrap().is_none());
+}
+
+#[test]
+fn memory_transport_reports_idle_timeout() {
+    let (_left, mut right) = mem_pair();
+
+    assert!(right.recv(Duration::from_millis(1)).is_err());
+}
 #[test]
 fn decodes_session_created_envelope() {
     let event = decode_event(&json!({
