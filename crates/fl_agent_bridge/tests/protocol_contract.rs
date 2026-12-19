@@ -6,22 +6,91 @@ use fl_agent_bridge::{
 use serde_json::json;
 
 #[test]
-fn memory_transport_preserves_order_and_close() {
-    let (mut left, mut right) = mem_pair();
-    left.send_text(r#"{"type":"session.created","data":{"session_id":"s1"}}"#.into())
-        .unwrap();
-    left.send_text(
-        r#"{"type":"computer.commands","data":{"task_id":"t1","commands":["echo"]}}"#.into(),
-    )
-    .unwrap();
+fn stop_closes_transport_and_late_commands_are_not_processed() {
+    let (bridge_side, mut brain_side) = mem_pair();
+    let mut bridge = AgentBridge::with_transport(bridge_side);
+    bridge.start().unwrap();
+    brain_side.recv(Duration::from_millis(10)).unwrap();
+    brain_side.send_text(r#"{"type":"session.created","id":"e1","session":"s1","ts":0,"data":{"session_id":"s1"}}"#.into()).unwrap();
+    bridge.poll(Duration::from_millis(10)).unwrap();
+    bridge.stop("user").unwrap();
+
+    assert!(brain_side.send_text(r#"{"type":"computer.commands","id":"e2","session":"s1","ts":0,"data":{"task_id":"late","commands":["echo"]}}"#.into()).is_err());
+    assert_eq!(bridge.state(), BridgeState::Stopped);
+}
+#[test]
+fn bridge_pump_completes_handshake_over_transport() {
+    let (bridge_side, mut brain_side) = mem_pair();
+    let mut bridge = AgentBridge::with_transport(bridge_side);
+    bridge.start().unwrap();
+    assert!(
+        brain_side
+            .recv(Duration::from_millis(10))
+            .unwrap()
+            .unwrap()
+            .contains("session.create")
+    );
+    brain_side.send_text(r#"{"type":"session.created","id":"e1","session":"s1","ts":0,"data":{"session_id":"s1"}}"#.into()).unwrap();
 
     assert_eq!(
+        bridge.poll(Duration::from_millis(10)).unwrap(),
+        Some(AgentEvent::SessionReady {
+            session_id: "s1".into()
+        })
+    );
+    let _bridge_side = bridge.into_transport().unwrap();
+}
+
+#[test]
+fn bridge_pump_maps_commands_and_sends_dry_run_result() {
+    let (bridge_side, mut brain_side) = mem_pair();
+    let mut bridge = AgentBridge::with_transport(bridge_side);
+    bridge.start().unwrap();
+    brain_side.recv(Duration::from_millis(10)).unwrap();
+    brain_side
+        .send_text(r#"{"type":"session.created","id":"e1","session":"s1","ts":0,"data":{"session_id":"s1"}}"#.into())
+        .unwrap();
+    bridge.poll(Duration::from_millis(10)).unwrap();
+    brain_side
+        .send_text(
+            r#"{"type":"computer.commands","id":"e2","session":"s1","ts":0,"data":{"task_id":"t1","commands":["echo"]}}"#.into(),
+        )
+        .unwrap();
+
+    assert_eq!(
+        bridge.poll(Duration::from_millis(10)).unwrap(),
+        Some(AgentEvent::PlanReady {
+            task_id: "t1".into(),
+            commands: vec!["echo".into()]
+        })
+    );
+    assert!(
+        brain_side
+            .recv(Duration::from_millis(10))
+            .unwrap()
+            .unwrap()
+            .contains("computer.command.results")
+    );
+}
+#[test]
+fn memory_transport_preserves_order_and_close() {
+    let (mut left, mut right) = mem_pair();
+    left.send_text(
+        r#"{"type":"session.created","id":"e1","session":"s1","ts":0,"data":{"session_id":"s1"}}"#
+            .into(),
+    )
+    .unwrap();
+    left.send_text(
+        r#"{"type":"computer.commands","id":"e2","session":"s1","ts":0,"data":{"task_id":"t1","commands":["echo"]}}"#.into(),
+    )
+    .unwrap();
+    assert_eq!(
         right.recv(Duration::from_millis(10)).unwrap().unwrap(),
-        r#"{"type":"session.created","data":{"session_id":"s1"}}"#
+        r#"{"type":"session.created","id":"e1","session":"s1","ts":0,"data":{"session_id":"s1"}}"#
     );
     assert_eq!(
         right.recv(Duration::from_millis(10)).unwrap().unwrap(),
-        r#"{"type":"computer.commands","data":{"task_id":"t1","commands":["echo"]}}"#
+        r#"{"type":"computer.commands","id":"e2","session":"s1","ts":0,"data":{"task_id":"t1","commands":["echo"]}}"#
     );
     left.close();
     assert!(right.recv(Duration::from_millis(10)).unwrap().is_none());

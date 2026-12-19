@@ -4,6 +4,7 @@ pub use transport::{MemTransport, Transport, TransportError, mem_pair};
 use serde::Deserialize;
 
 use serde_json::{Value, json};
+use std::time::Duration;
 use thiserror::Error;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -141,6 +142,7 @@ pub struct AgentBridge {
     outbound: Option<OutboundEvent>,
     cancelled_task: Option<String>,
     executed_commands: usize,
+    transport: Option<Box<dyn Transport + Send>>,
 }
 
 impl Default for AgentBridge {
@@ -151,11 +153,23 @@ impl Default for AgentBridge {
             outbound: None,
             cancelled_task: None,
             executed_commands: 0,
+            transport: None,
         }
     }
 }
 
 impl AgentBridge {
+    pub fn with_transport(transport: impl Transport + Send + 'static) -> Self {
+        Self {
+            transport: Some(Box::new(transport)),
+            ..Self::default()
+        }
+    }
+
+    pub fn into_transport(mut self) -> Result<Box<dyn Transport + Send>, BridgeError> {
+        self.transport.take().ok_or(BridgeError::NotReady)
+    }
+
     pub fn state(&self) -> BridgeState {
         self.state
     }
@@ -178,6 +192,21 @@ impl AgentBridge {
             data: json!({"mode": "dry-run"}),
         };
         self.outbound = Some(event.clone());
+        if let Some(transport) = self.transport.as_mut() {
+            transport
+                .send_text(
+                    serde_json::to_string(&json!({
+                        "type": event.kind,
+                        "id": "freelink-session-create",
+                        "session": null,
+                        "ts": 0,
+                        "data": event.data
+                    }))
+                    .map_err(|_| BridgeError::NotReady)?,
+                )
+                .map_err(|_| BridgeError::NotReady)?;
+            self.outbound = None;
+        }
         Ok(event)
     }
 
@@ -225,9 +254,49 @@ impl AgentBridge {
         }
     }
 
+    pub fn poll(&mut self, deadline: Duration) -> Result<Option<AgentEvent>, BridgeError> {
+        let text = {
+            let Some(transport) = self.transport.as_mut() else {
+                return Err(BridgeError::NotReady);
+            };
+            match transport
+                .recv(deadline)
+                .map_err(|_| BridgeError::NotReady)?
+            {
+                Some(text) => text,
+                None => {
+                    self.state = BridgeState::Stopped;
+                    return Err(BridgeError::Stopped);
+                }
+            }
+        };
+        let value: Value = serde_json::from_str(&text).map_err(|_| BridgeError::NotReady)?;
+        let event = decode_event(&value).map_err(|_| BridgeError::NotReady)?;
+        let result = self.handle(event)?;
+        if let Some(outbound) = self.take_outbound() {
+            let text = serde_json::to_string(&json!({
+                "type": outbound.kind,
+                "id": "freelink-event",
+                "session": self.session_id,
+                "ts": 0,
+                "data": outbound.data
+            }))
+            .map_err(|_| BridgeError::NotReady)?;
+            self.transport
+                .as_mut()
+                .ok_or(BridgeError::NotReady)?
+                .send_text(text)
+                .map_err(|_| BridgeError::NotReady)?;
+        }
+        Ok(result)
+    }
+
     pub fn stop(&mut self, _reason: &str) -> Result<(), BridgeError> {
         if self.state == BridgeState::Stopped {
             return Ok(());
+        }
+        if let Some(transport) = self.transport.as_mut() {
+            transport.close();
         }
         self.state = BridgeState::Stopped;
         self.outbound = Some(OutboundEvent {

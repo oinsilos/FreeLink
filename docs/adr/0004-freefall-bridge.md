@@ -37,8 +37,9 @@ FreeLink 第一版 `fl_agent_bridge` 只实现可测试的 Freefall dry-run 协�
 
 ## 传输切片
 
-已新增可替换的 `Transport` trait 和 `MemTransport::mem_pair`：文本消息按 FIFO 顺序传递，支持对端关闭和空闲超时。它只用于无网络的协议/状态机测试，不能作为真实 WebSocket 或 brain 进程互操作证据。后续应以同一 trait 接入 loopback WebSocket，并保留真实 handshake、断开和 malformed event 测试。
-Windows 本地 bridge 契约测试 12 项通过：默认 dry-run/Deny、握手状态转换、dry-run 计划与结果、confirm 自动拒绝、幂等 stop 并拒绝迟到命令、cancel 阻止迟到命令、严格 envelope/payload 解码、错误方向拒绝，以及内存传输 FIFO、对端关闭和空闲超时。workspace fmt、Clippy `-D warnings` 和 tests 通过。
+已实现可注入 `Transport` 的 `AgentBridge::with_transport`、`start`/`poll`/`stop` 会话泵：start 通过 transport 发出完整 session.create envelope；poll 收取文本、严格解码并映射事件；命令结果与 confirm 拒绝通过 transport 回发；transport 关闭时 bridge 停止；stop 关闭传输，后续发送失败。MemTransport 仅作为单线程契约 fake，不是生产 WebSocket。
+
+Windows 本地 bridge 契约测试 15 项通过：默认 dry-run/Deny、握手状态转换、dry-run 计划与结果、confirm 自动拒绝、幂等 stop 并拒绝迟到命令、cancel 阻止迟到命令、严格 envelope/payload 解码、错误方向拒绝、内存传输 FIFO/关闭/超时，以及 bridge pump handshake/命令回传/stop 后传输关闭。workspace fmt、Clippy `-D warnings` 和 tests 通过。
 
 这些测试不证明真实 Freefall brain 可启动、WebSocket 可互操作、进程崩溃可回收、Linux/Android agent 可用，也不证明真实输入或屏幕能力。
 
