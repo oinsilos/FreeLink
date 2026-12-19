@@ -1,6 +1,6 @@
 # ADR 0006：数据模型、迁移与隐私边界
 
-- 状态：schema v1、内存凭据及 Windows 原生凭据适配已验证；持久化后端和 Android/Linux 凭据适配待完成
+- 状态：schema v1、SQLite snapshot 持久化/清理、内存凭据及 Windows 原生凭据适配已验证；Android/Linux 凭据适配和完整产品验收待完成
 - 日期：2026-12-19
 
 ## 决策
@@ -25,6 +25,8 @@ FreeLink 的数据层以显式 `schema_version` 开始。当前 v1 定义 `Devic
 - 7 项迁移/隐私/凭据测试通过；凭据测试覆盖覆盖写入、二进制字节、值所有权及 key/实例隔离。workspace Clippy 和 Rust 全量 tests 通过。
 - `DataPathObservation` 已接入 `Store` snapshot；`AuditEvent::from_path` 从同一 `DataPath` 生成脱敏审计事实，测试确认 snapshot 与 audit 的目的端和状态一致，未结束的 observation 不允许写入 Store。- 路径生命周期记录开始/停止时间；停止幂等，停止后拒绝迟到观测，且停止时间早于开始时间会被拒绝。该模型验证的是本地观测契约，不代表真实 Provider、采集器或网络发送已接入。
 
-- Rust workspace 46 项测试通过（另有 1 个仅供子进程调用的 ignored helper）、Clippy `-D warnings` 和 fmt 检查通过。Windows 测试通过 cfg 在其他平台排除，不将其视为 Linux/Android 验证。
+- SQLite snapshot 后端通过固定 schema version 保存完整 Store snapshot；当前版本可重开读取，未来版本拒绝且不覆盖已有数据。
+- SQLite 清理测试确认只删除指定 task 及其 path observation，其他任务保留；测试数据库使用临时文件并显式清理。
+- Rust workspace 52 项测试通过（另有 1 个仅供子进程调用的 ignored helper）、Clippy `-D warnings` 和 fmt 检查通过。
 
-当前 `Store` 是内存原型，不是 SQLite 持久化。当前 snapshot 测试只证明独立凭据容器的值不出现在该 snapshot 中，不证明实际磁盘、日志或平台密钥链不泄漏。仍需实现前滚 migration、真实持久化路径的秘密字段不落盘验证、缓存清理、以及 Android Keystore/EncryptedSharedPreferences、Linux Secret Service 的生产 `CredentialStore` 适配器和平台语义验证。Windows 仍需应用实际调用路径、跨进程/重启、不可访问的系统存储和多用户边界验证；当前往返仅证明本机当前用户的原生 API 语义，不是完整产品验收。
+当前 `Store` snapshot 已有 SQLite 持久化原型，但仍不是完整的生产数据库迁移系统：尚需定义真正的前滚 migration、启动恢复到实体模型、事务故障恢复和缓存/临时媒体清理策略。当前 SQLite 测试不证明磁盘取证意义上的秘密不可恢复，也不涵盖 Android/Linux 平台。仍需实现 Android Keystore/EncryptedSharedPreferences、Linux Secret Service 的生产凭据适配器及完整产品验收。

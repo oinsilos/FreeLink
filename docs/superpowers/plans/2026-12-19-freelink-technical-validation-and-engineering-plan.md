@@ -213,7 +213,7 @@ dry-run 事件契约测试通过；断开/停止后不再有后续操作；高�
 已建立 `DataPathObservation` 本地事实模型和契约测试：覆盖 local transcription、cloud provider、screen capture、live streaming 四类路径，记录实际观测的目的端、字段及 `planned/sent/failed` 状态；以开始/停止时间约束生命周期，停止后拒绝迟到观测。模型只记录字段名，不保存 token、音频、截图或屏幕文本。当前是核心观测契约，尚未接入真实 Provider、采集器、直播网络或 UI 文案，因此不宣称真实数据路径一致性已验收。
 - [ ] **Step 4: 验收**
 
-SQLite migration 可前滚；秘密字段测试确认不落盘明文；审计事件脱敏；任务历史在用户停止或撤销后按定义清理缓存和临时媒体。
+已实现并验证 SQLite snapshot 原型：固定 schema version、重开读取、未来版本拒绝且不覆盖既有数据，以及只删除指定 task/path observation 的清理契约。仍需真正的前滚 migration、启动恢复实体模型、事务故障恢复、秘密字段磁盘不落盘验证、缓存和临时媒体清理，以及全产品验收。
 
 ### Task 7：端到端 LAN 与中继/服务器决策
 
