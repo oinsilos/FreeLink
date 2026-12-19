@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeLink 界面草图 · v2.0</title>
+<link rel="stylesheet" href="sketch.css">
+</head>
+<body>
+<nav class="topnav">
+  <span class="brand">FreeLink · 界面草图</span>
+  <a href="index.html" class="on">总览</a>
+  <a href="mobile.html">移动端</a>
+  <a href="desktop.html">桌面端</a>
+  <span class="grow"></span>
+  <span class="xs dim">线框级 · 用于确认功能与界面分组 · 非最终视觉</span>
+</nav>
+
+<main class="page">
+  <section class="hero">
+    <h1>FreeLink 界面草图<span class="ver">v2.0 深度融合版</span></h1>
+    <p>依据设计文档 <span class="mono">docs/superpowers/specs/2026-12-18-freelink-detailed-design.md</span> 绘制。草图只回答三件事：每个功能落在哪个界面、怎么分组、状态怎么表达；不代表最终视觉稿。功能文档不展开界面，界面以本草图为准。</p>
+    <div class="cards2">
+      <a class="entry" href="mobile.html">
+        <h2>移动端草图 →</h2>
+        <p>Android / iOS：底部 5 个 Tab + 全屏页 + 弹层，共 18 组（26 个手机画框 + 5 个弹层）</p>
+      </a>
+      <a class="entry" href="desktop.html">
+        <h2>桌面端草图 →</h2>
+        <p>Windows / macOS / Linux：任务工作台 + 应用内远控 + 快捷命令栏、审阅弹窗与状态浮层，共 17 组</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="sec" id="ia">
+    <div class="sec-h"><h2>导航结构</h2><p>两端同一套模块，导航按形态适配</p></div>
+    <div class="panel grid2">
+      <div>
+        <h4 class="h4">移动端</h4>
+        <pre class="ia">首页：任务动态优先
+├─ 待回应 / 待审批：点开回到触发问题的会话位置
+├─ 运行中：轻量进度、当前窗口、看屏幕 / 打开任务
+├─ 最近完成：结果与设备一览
+└─ 工具入口：设备 · 会话 · 任务 · 语音 · 文件
+任务上下文：对话 + 可编辑语音草稿 + 截图/附件 + 步骤 + 远控</pre>
+      </div>
+      <div>
+        <h4 class="h4">桌面端</h4>
+        <pre class="ia">任务流工作台
+├─ 紧凑侧栏：动态 / 设备 / 会话 / 文件 / 设置
+├─ 左侧：待回应、运行中、完成等任务流
+├─ 右侧：对话上下文 + 窗口预览 + 步骤进度
+├─ 同一任务内：语音回复 / 截图附件 / 传文件 / 打开远控
+└─ 同一任务内：语音回复 / 截图附件 / 传文件 / 打开远控
+快捷入口：Ctrl + Space 打开本机命令栏
+简单命令：本机快捷处理 · 无模型调用
+复杂任务：显示所用模型、屏幕/语音数据路径并先预览
+执行中：常驻停止，可停止共享并取消后续动作</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="rules">
+    <div class="sec-h"><h2>设计规则</h2><p>沿用设计文档第 8 节的原则</p></div>
+    <div class="panel grid2">
+      <div>
+        <h4 class="h4">原则</h4>
+        <ul class="rules">
+          <li><b>任务接续</b>：通知、上下文、回复、审批、附件和远控围绕同一任务展开。</li>
+          <li><b>状态可见</b>：连接、任务、传输都有明确状态与下一步动作。</li>
+          <li><b>危险操作需确认</b>：结束远控 / 协助、风险动作、解除绑定都要确认；无风险操作不弹确认。</li>
+          <li><b>先响应，再深入</b>：首屏突出待回应事项；运行中的任务可收起，必要时再打开画面。</li>
+          <li><b>本机优先</b>：常用、明确的基础命令可本地直达；需要理解屏幕或多步规划时再走模型，并标明数据处理路径。</li>
+          <li><b>执行前可审阅</b>：高影响或多步动作提供步骤预览与取消；执行中可停止后续动作，清楚说明不能自动撤销已发出的输入。</li>
+          <li><b>屏幕共享可见</b>：持续显示共享状态、所用服务与停止入口。</li>
+          <li><b>本机优先</b>：常用、明确的基础命令可本地直达；需要理解屏幕或多步规划时再走模型，并标明数据处理路径。</li>
+          <li><b>执行前可审阅</b>：高影响或多步动作提供步骤预览与取消；执行中可停止后续动作，清楚说明不能自动撤销已发出的输入。</li>
+          <li><b>屏幕共享可见</b>：持续显示共享状态、所用服务与停止入口。</li>
+          <li><b>跨端接续</b>：手机与桌面使用同一任务上下文和状态语义。</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="h4">状态语义（颜色 + 图标 + 文字）</h4>
+        <div class="legend" style="margin-top:8px">
+          <span><i class="dot ok"></i>在线 / 成功</span>
+          <span><i class="dot warn"></i>忙碌 / 等待 / 需确认</span>
+          <span><i class="dot"></i>离线 / 次要</span>
+          <span><i class="dot acc"></i>进行中 / 被控中</span>
+          <span><i class="dot bad"></i>错误 / 危险</span>
+        </div>
+        <h4 class="h4" style="margin-top:16px">通用组件</h4>
+        <div class="row wrap" style="margin-top:8px">
+          <span class="chip">设备卡</span><span class="chip">会话卡</span><span class="chip">任务卡</span><span class="chip">传输行</span>
+          <span class="chip">按住说话</span><span class="chip">草稿卡</span><span class="chip">确认弹层</span><span class="chip">权限标签</span>
+          <span class="chip">状态条</span><span class="chip">授权步骤</span><span class="chip">空态 / 骨架 / Toast</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="inv">
+    <div class="sec-h"><h2>界面清单</h2><span class="chip ok">全部已出草图</span></div>
+    <div class="panel">
+      <h4 class="h4">移动端</h4>
+      <table class="inv" style="margin-top:8px">
+        <thead><tr><th style="width:70px">编号</th><th style="width:210px">界面</th><th>内容</th><th style="width:90px">草图</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">M01</td><td>启动引导（3 屏）</td><td>欢迎 · 连接方式 · 权限检查</td><td><a href="mobile.html#m01a">查看</a></td></tr>
+          <tr><td class="mono">M02</td><td>配对（3 屏）</td><td>扫码 · 配对码 · 我的码（含地址候选与邀请码）</td><td><a href="mobile.html#m02a">查看</a></td></tr>
+          <tr><td class="mono">M03</td><td>任务流首页</td><td>待回应 / 审批置顶 · 运行中任务 · 最近动态 · 设备快捷入口</td><td><a href="mobile.html#m03">查看</a></td></tr>
+          <tr><td class="mono">M04</td><td>设备详情</td><td>2×2 快捷操作 · 策略开关 · 最近记录</td><td><a href="mobile.html#m04">查看</a></td></tr>
+          <tr><td class="mono">M05</td><td>远控会话（横屏 · 4 态）</td><td>控制中 · 等待同意 · 仅观看 · 直连失败诊断</td><td><a href="mobile.html#m05">查看</a></td></tr>
+          <tr><td class="mono">M06</td><td>触控板与键盘面板</td><td>触控板 · 鼠标键 · 修饰键 · 文本/语音输入</td><td><a href="mobile.html#m06">查看</a></td></tr>
+          <tr><td class="mono">M07</td><td>会话内文件面板</td><td>传输队列 · 进度 · 已完成 · 选择文件</td><td><a href="mobile.html#m07">查看</a></td></tr>
+          <tr><td class="mono">M08</td><td>会话页</td><td>进行中 · 协助入口 · 历史</td><td><a href="mobile.html#m08">查看</a></td></tr>
+          <tr><td class="mono">M09</td><td>远程支持（2 屏）</td><td>请求协助（权限范围 / 录制提示 / 协助码） · 帮助他人</td><td><a href="mobile.html#m09a">查看</a></td></tr>
+          <tr><td class="mono">M10</td><td>任务看板</td><td>筛选 · 按设备分组 · 任务卡（进度 / 缩略图 / 动作）</td><td><a href="mobile.html#m10">查看</a></td></tr>
+          <tr><td class="mono">M11</td><td>任务上下文</td><td>会话上下文 · 语音草稿 · 附件 · 进度 · 屏幕入口 · 审批</td><td><a href="mobile.html#m11">查看</a></td></tr>
+          <tr><td class="mono">M12</td><td>语音页</td><td>目标设备 · 引擎状态 · 执行模式 · 按住说话 · 草稿 · 快捷指令</td><td><a href="mobile.html#m12">查看</a></td></tr>
+          <tr><td class="mono">M13</td><td>文件页</td><td>收件箱 · 传输中 · 发送（通道说明）</td><td><a href="mobile.html#m13">查看</a></td></tr>
+          <tr><td class="mono">M14</td><td>审批弹窗（5 种）</td><td>配对 · 来控 · 控制权 · 文件接收 · Freefall 风险确认</td><td><a href="mobile.html#m14">查看</a></td></tr>
+          <tr><td class="mono">M15</td><td>被控授权引导</td><td>屏幕录制 · 无障碍 · 电池优化 · 允许被控</td><td><a href="mobile.html#m15">查看</a></td></tr>
+          <tr><td class="mono">M16</td><td>通知中心</td><td>筛选 · 事件列表 · 未读 · 全部已读</td><td><a href="mobile.html#m16">查看</a></td></tr>
+          <tr><td class="mono">M17</td><td>我的 / 设置</td><td>本机 · 连接 · 语音 · 文件 · 安全 · 被控 · 通用</td><td><a href="mobile.html#m17">查看</a></td></tr>
+          <tr><td class="mono">M18</td><td>设置子页（2 屏）</td><td>连接与 Hub（含直连诊断） · 语音引擎与模型</td><td><a href="mobile.html#m18a">查看</a></td></tr>
+        </tbody>
+      </table>
+
+      <h4 class="h4" style="margin-top:22px">桌面端</h4>
+      <table class="inv" style="margin-top:8px">
+        <thead><tr><th style="width:70px">编号</th><th style="width:210px">界面</th><th>内容</th><th style="width:90px">草图</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">D01</td><td>首次配置向导</td><td>欢迎 → 连接方式 → 权限 → 语音引擎 → 完成</td><td><a href="desktop.html#d01">查看</a></td></tr>
+          <tr><td class="mono">D02</td><td>主窗口 · 设备</td><td>本机卡片 · 设备网格 · 快捷操作 · 进行中会话条</td><td><a href="desktop.html#d02">查看</a></td></tr>
+          <tr><td class="mono">D03</td><td>主窗口 · 会话</td><td>来控审批条 · 进行中 · 历史</td><td><a href="desktop.html#d03">查看</a></td></tr>
+          <tr><td class="mono">D04</td><td>任务流工作台</td><td>任务列表 + 同屏上下文、回复、审批、附件与远控</td><td><a href="desktop.html#d04">查看</a></td></tr>
+          <tr><td class="mono">D05</td><td>任务详情 · 等待确认</td><td>风险确认卡 · 步骤 · 缩略图 · 打开远控</td><td><a href="desktop.html#d05">查看</a></td></tr>
+          <tr><td class="mono">D06</td><td>语音任务页</td><td>Freefall · 本机快捷命令 / AI 任务 · 草稿 · 状态与停止</td><td><a href="desktop.html#d06">查看</a></td></tr>
+          <tr><td class="mono">D07</td><td>主窗口 · 文件</td><td>收件箱表格 · 拖拽发送 · 传输队列</td><td><a href="desktop.html#d07">查看</a></td></tr>
+          <tr><td class="mono">D08</td><td>远控窗口（应用内）</td><td>画面 · 顶部控制条 · 侧栏（文件 / 剪贴板 / 显示器）</td><td><a href="desktop.html#d08">查看</a></td></tr>
+          <tr><td class="mono">D09</td><td>主窗口 · 远程支持</td><td>生成协助码 · 加入协助</td><td><a href="desktop.html#d09">查看</a></td></tr>
+          <tr><td class="mono">D10</td><td>主窗口 · 设置</td><td>设置子导航 + 连接与 Hub（含直连诊断）</td><td><a href="desktop.html#d10">查看</a></td></tr>
+          <tr><td class="mono">D11</td><td>托盘菜单与状态图标</td><td>在线状态 · 快捷开关 · 本机 ID</td><td><a href="desktop.html#d11">查看</a></td></tr>
+          <tr><td class="mono">D12</td><td>被控提示条</td><td>被控中 / 仅观看两种形态</td><td><a href="desktop.html#d12">查看</a></td></tr>
+          <tr><td class="mono">D13</td><td>语音任务悬浮胶囊</td><td>运行中 / 等待确认两种形态</td><td><a href="desktop.html#d13">查看</a></td></tr>
+          <tr><td class="mono">D14</td><td>审批弹窗</td><td>来控请求 · Freefall 风险确认</td><td><a href="desktop.html#d14">查看</a></td></tr>
+          <tr><td class="mono">D15</td><td>通知面板</td><td>应用内通知列表</td><td><a href="desktop.html#d15">查看</a></td></tr>
+          <tr><td class="mono">D16</td><td>快捷命令栏</td><td>Ctrl + Space · 本机快指令 · AI 数据路径 · 屏幕共享停止</td><td><a href="desktop.html#d16">查看</a></td></tr>
+          <tr><td class="mono">D17</td><td>执行审阅与停止</td><td>操作步骤预览 · 允许/取消 · 停止后续动作</td><td><a href="desktop.html#d17">查看</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec" id="todo">
+    <div class="sec-h"><h2>本轮未覆盖</h2><p>草图确认后再逐项细化</p></div>
+    <div class="panel">
+      <ul class="rules">
+        <li>深色主题、最终图标 / 插画 / 品牌色。</li>
+        <li>动效与转场（连接进度、录音波形、任务步骤出现）。</li>
+        <li>iOS 与 Android 的平台差异细节（安全区、灵动岛、分享菜单样式）。</li>
+        <li>空态插画、错误文案全集、国际化。</li>
+        <li>可选 Hub 的运维界面：当前设计不包含管理后台（Hub 仅单二进制 + 配置文件）。</li>
+      </ul>
+    </div>
+  </section>
+</main>
+</body>
+</html>

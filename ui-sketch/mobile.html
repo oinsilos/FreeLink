@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeLink 移动端界面草图 · v2.0</title>
+<link rel="stylesheet" href="sketch.css">
+</head>
+<body>
+<nav class="topnav">
+  <span class="brand">FreeLink · 界面草图</span>
+  <a href="index.html">总览</a>
+  <a href="mobile.html" class="on">移动端</a>
+  <a href="desktop.html">桌面端</a>
+  <span class="grow"></span>
+  <span class="xs dim">线框级 · 非最终视觉</span>
+</nav>
+
+<main class="page">
+  <header class="pagehead">
+    <h1>移动端界面草图</h1>
+    <p>Android / iOS 共用一套界面。首页以任务与动态为主线：待回应事项优先，通知可直达触发它的任务上下文；设备、会话、语音与文件作为随手可达的工具入口。远控会话、任务详情、配对、被控授权为全屏页。编号对应总览页的界面清单。</p>
+    <nav class="anchorchips">
+      <a href="#g-start">M01–02 启动与配对</a>
+      <a href="#g-devices">M03–04 设备</a>
+      <a href="#g-remote">M05–07 远控（横屏）</a>
+      <a href="#g-sessions">M08–09 会话与协助</a>
+      <a href="#g-tasks">M10–11 任务看板</a>
+      <a href="#g-voice">M12 语音</a>
+      <a href="#g-files">M13 文件</a>
+      <a href="#g-dialogs">M14 审批弹窗</a>
+      <a href="#g-host">M15–16 被控与通知</a>
+      <a href="#g-settings">M17–18 设置</a>
+    </nav>
+  </header>
+
+  <!-- ============ 启动与配对 ============ -->
+  <section class="sec" id="g-start">
+    <div class="sec-h"><h2>启动与配对</h2><p>M01 启动引导（3 屏） · M02 配对（3 屏）</p></div>
+    <div class="frames">
+
+      <figure class="frame" id="m01a">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-body" style="justify-content:center;text-align:center">
+            <div class="ph" style="width:84px;height:84px;min-height:0;border-radius:20px;margin:0 auto">LOGO</div>
+            <div style="font-size:22px;font-weight:700;margin-top:4px">FreeLink</div>
+            <div class="mut">一个软件：远程互控 · 文件互传 · 语音操控<br>随时查看电脑上的 AI 任务进度</div>
+            <div class="col" style="margin-top:8px">
+              <span class="btn pri block">开始使用</span>
+              <span class="btn block">我已配对过设备</span>
+            </div>
+            <p class="note" style="margin-top:6px">个人自用 · 开源（AGPL-3.0）· 不强制服务器</p>
+          </div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M01-1</span><span class="fig-t">欢迎</span> 首次启动：先说清产品是什么、服务器不是必需。<span class="fig-k">无 Tab；已配对过设备的用户直接进入 M03。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m01b">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="ib"></span><span class="t">连接方式</span><span class="xs dim">2 / 3</span></div>
+          <div class="p-body">
+            <div class="stepper"><b class="done">1</b><span>欢迎</span><span>›</span><b class="on">2</b><span>连接</span><span>›</span><b>3</b><span>权限</span></div>
+            <div class="card flat"><div class="h4">默认推荐：直连优先</div><div class="sm mut" style="margin-top:2px">同一局域网、已有虚拟局域网或公网 IP 时，不需要任何服务器。</div></div>
+            <div class="card"><div class="list">
+              <div class="item"><span class="rad on"></span><div class="grow"><div class="t">自动</div><div class="s">局域网 → 虚拟局域网 → IPv6/打洞 → Hub 中继</div></div></div>
+              <div class="item"><span class="rad"></span><div class="grow"><div class="t">仅局域网</div><div class="s">只在同一 Wi-Fi 下可用</div></div></div>
+              <div class="item"><span class="rad"></span><div class="grow"><div class="t">公网直连</div><div class="s">IPv6 / 公网 IP / 一次性邀请</div></div></div>
+              <div class="item"><span class="rad"></span><div class="grow"><div class="t">使用 Hub</div><div class="s">填写自建 Hub，用于发现与中继兜底</div></div></div>
+            </div></div>
+            <div class="input">Hub 地址（可选）https://link.example.com</div>
+            <div class="row"><span class="btn sm">测试连接</span><span class="chip ok">可达 · 32 ms</span></div>
+            <span class="btn pri block">下一步</span>
+          </div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M01-2</span><span class="fig-t">连接方式</span> 默认「自动」即可；Hub 地址留空也能继续。<span class="fig-k">测试连接显示延迟与证书指纹；失败时给原因与重试。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m01c">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="ib"></span><span class="t">权限检查</span><span class="xs dim">3 / 3</span></div>
+          <div class="p-body">
+            <div class="stepper"><b class="done">1</b><span>欢迎</span><span>›</span><b class="done">2</b><span>连接</span><span>›</span><b class="on">3</b><span>权限</span></div>
+            <div class="card"><div class="col">
+              <div class="row between"><div><div class="t">通知</div><div class="s">任务完成、需要确认时提醒你</div></div><span class="chip ok">已开启</span></div>
+              <div class="row between"><div><div class="t">麦克风</div><div class="s">按住说话</div></div><span class="btn sm">去开启</span></div>
+              <div class="row between"><div><div class="t">本地网络</div><div class="s">发现同一局域网的设备</div></div><span class="btn sm">去开启</span></div>
+              <div class="divider"></div>
+              <div class="xs dim">以下仅在「让别的设备控制本机」时需要</div>
+              <div class="row between"><div><div class="t">屏幕录制</div><div class="s">Android 被控</div></div><span class="btn sm ghost">稍后</span></div>
+              <div class="row between"><div><div class="t">无障碍服务</div><div class="s">注入点击与滑动</div></div><span class="btn sm ghost">稍后</span></div>
+            </div></div>
+            <span class="btn pri block">进入 FreeLink</span>
+            <p class="note">iOS 不支持被控，只显示前 3 项。</p>
+          </div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M01-3</span><span class="fig-t">权限检查</span> 必需权限与被控权限分开；被控权限可稍后在 M15 处理。<span class="fig-k">每项显示状态与「去开启」；未授予不阻塞进入。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m02a">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="ib"></span><span class="t">添加设备</span></div>
+          <div class="p-body">
+            <div class="seg"><span class="on">扫码</span><span>配对码</span><span>我的码</span></div>
+            <div class="ph" style="flex:1;min-height:240px">相机取景<br>扫描另一台设备上的二维码</div>
+            <div class="banner acc">二维码内含地址候选、配对码与公钥指纹，扫码后直接连接对端。</div>
+            <div class="row wrap"><span class="btn sm">从相册选择</span><span class="btn sm ghost">没有二维码？用配对码</span></div>
+          </div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M02-1</span><span class="fig-t">扫码配对</span> 扫码即直连，不需要中心服务器。<span class="fig-k">无相机权限时给授权引导；识别到非 FreeLink 码时提示。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m02b">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="ib"></span><span class="t">添加设备</span></div>
+          <div class="p-body">
+            <div class="seg"><span>扫码</span><span class="on">配对码</span><span>我的码</span></div>
+            <div class="sm mut ctr">输入另一台设备显示的 8 位配对码</div>
+            <div class="code"><i>4</i><i>8</i><i>2</i><i>9</i><i>1</i><i>3</i><i>1</i><i>5</i></div>
+            <div class="card sel">
+              <div class="row between"><div><div class="t b">书房电脑 请求与你配对</div><div class="s">Windows 11 · 指纹 9F:2A:… · 局域网直连</div></div></div>
+              <div class="row" style="margin-top:8px"><span class="btn sm grow">拒绝</span><span class="btn sm pri grow">同意</span></div>
+            </div>
+            <div class="ph" style="flex:1;min-height:120px">数字键盘</div>
+          </div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M02-2</span><span class="fig-t">配对码</span> 输入码后由对端内核或 Hub 校验，随后出现对方确认卡。<span class="fig-k">过期 / 被拒绝 / 已绑定分别提示并可重试。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m02c">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="ib"></span><span class="t">添加设备</span></div>
+          <div class="p-body">
+            <div class="seg"><span>扫码</span><span>配对码</span><span class="on">我的码</span></div>
+            <div class="ph qr">二维码</div>
+            <div class="bigcode">4829 1315</div>
+            <div class="row" style="justify-content:center"><span class="count">04:32 后失效</span><span class="btn sm">刷新</span></div>
+            <div class="card flat">
+              <div class="xs dim">地址候选</div>
+              <div class="kv"><span class="k">局域网</span><span class="v mono">192.168.1.5:21118</span></div>
+              <div class="kv"><span class="k">IPv6</span><span class="v mono">2408:…:77c1</span></div>
+              <div class="kv"><span class="k">虚拟局域网</span><span class="v mono">100.88.0.4</span></div>
+            </div>
+            <span class="btn block">复制邀请码</span>
+            <p class="note">一次性邀请：把地址与指纹发给另一台设备，可零 Hub 跨网配对。</p>
+          </div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M02-3</span><span class="fig-t">我的码</span> 展示二维码 + 配对码 + 可用地址候选。<span class="fig-k">倒计时结束自动刷新；邀请码一次性、限时。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ 设备 ============ -->
+  <section class="sec" id="g-devices">
+    <div class="sec-h"><h2>任务流首页与设备</h2><p>M03 首页动态流（Tab 1） · M04 设备详情</p></div>
+    <div class="frames">
+
+      <figure class="frame" id="m03">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="t">FreeLink</span><span class="chip ok">3 台在线</span><span class="ib"></span><span class="ib me"></span></div>
+          <div class="p-body">
+            <div class="row between"><div><div class="xs dim">现在</div><div class="t b">有 2 件事等你处理</div></div><span class="chip warn">2 待回应</span></div>
+            <div class="card warn">
+              <div class="row between"><span class="tag">Cursor · 书房电脑</span><span class="chip warn">等你输入 · 2 分钟前</span></div>
+              <div class="t b" style="margin-top:5px">“需要保留旧接口吗？”</div>
+              <div class="sm mut" style="margin-top:3px">已回到发问窗口 · 可查看上下文后回复</div>
+              <div class="row" style="margin-top:8px"><span class="btn sm pri">继续回复</span><span class="btn sm ghost">稍后</span></div>
+            </div>
+            <div class="card warn">
+              <div class="row between"><span class="tag">Freefall · 客厅 Mac mini</span><span class="chip warn">需审批 · 00:48</span></div>
+              <div class="t b" style="margin-top:5px">发送邮件给 3 位收件人</div>
+              <div class="row" style="margin-top:8px"><span class="btn sm pri">查看并审批</span><span class="btn sm">拒绝</span></div>
+            </div>
+            <div class="row between" style="margin-top:2px"><span class="t b">正在进行</span><span class="xs dim">查看全部任务 ›</span></div>
+            <div class="card sel">
+              <div class="row between"><span class="tag">Codex · 书房电脑</span><span class="chip on">运行中 · 3/7</span></div>
+              <div class="t b" style="margin-top:5px">整理下载目录并按类型归档</div>
+              <div class="row top" style="margin-top:7px"><div class="ph thumb" style="width:86px;flex:0 0 86px;min-height:46px">当前窗口</div><div class="grow"><div class="sm">移动 12 个文件</div><div class="xs dim">刚刚更新 · 后台继续运行</div><div class="prog" style="margin-top:6px"><i style="width:43%"></i></div></div></div>
+              <div class="row" style="margin-top:8px"><span class="btn sm pri">打开任务</span><span class="btn sm">看屏幕</span><span class="grow"></span><span class="chip ok">直连</span></div>
+            </div>
+            <div class="row between"><span class="t b">最近动态</span><span class="xs dim">全部 ›</span></div>
+            <div class="list">
+              <div class="item" style="padding:7px 0"><span class="dot ok"></span><div class="grow"><div class="t">测试完成：32 通过 / 0 失败</div><div class="s">Codex · 书房电脑 · 18 分钟前</div></div><span class="btn sm ghost">结果</span></div>
+            </div>
+            <div class="card flat"><div class="row between"><div><div class="t b">常用设备</div><div class="s">书房电脑 · Windows 11 · 局域网直连</div></div><span class="btn sm">连接</span></div></div>
+          </div>
+          <div class="p-tabs" data-on="dev"></div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M03</span><span class="fig-t">任务流首页</span> 通知、待回应、审批、运行中任务按紧急程度组织；轻点动态回到对应窗口与上下文。<span class="fig-k">设备、会话、任务看板、语音、文件保留为工具入口；任务卡可直接打开屏幕或继续操作。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m04">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="ib"></span><span class="t">书房电脑</span><span class="ib"></span></div>
+          <div class="p-body">
+            <div class="card">
+              <div class="row between"><div><div class="t b">书房电脑</div><div class="s">Windows 11 · 局域网直连</div></div><span class="chip ok">在线</span></div>
+              <div class="row wrap" style="margin-top:8px"><span class="tag">远控</span><span class="tag">文件</span><span class="tag">语音</span><span class="tag">任务看板</span></div>
+              <div class="kv"><span class="k">本机 ID</span><span class="v mono">7C1E-90AA</span></div>
+            </div>
+            <div class="grid2">
+              <span class="btn pri" style="height:52px">发起远控</span>
+              <span class="btn" style="height:52px">发送文件</span>
+              <span class="btn" style="height:52px">语音指令</span>
+              <span class="btn" style="height:52px">请求被控</span>
+            </div>
+            <div class="card flat">
+              <div class="row between"><span class="sm">信任设备直接连接</span><span class="sw on"></span></div>
+            </div>
+            <div class="xs dim">最近记录</div>
+            <div class="card"><div class="list">
+              <div class="item"><span class="tag">会话</span><div class="grow"><div class="t">远控 · 12 分钟</div><div class="s">昨天 21:10</div></div><span class="chip">已结束</span></div>
+              <div class="item"><span class="tag">文件</span><div class="grow"><div class="t">report.pdf · 12 MB</div><div class="s">今天 10:21 · 已校验</div></div></div>
+              <div class="item"><span class="tag">任务</span><div class="grow"><div class="t">整理下载目录并按类型归档</div><div class="s">运行中 · 步骤 3/7</div></div><span class="chip on">运行中</span></div>
+            </div></div>
+            <div class="row"><span class="btn sm ghost">重命名</span><span class="btn sm ghost">分组</span><span class="btn sm danger">解除绑定</span></div>
+          </div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M04</span><span class="fig-t">设备详情</span> 四个高频动作用 2×2 大按钮：发起远控、发送文件、语音指令、请求被控。<span class="fig-k">设备离线或忙碌时按钮禁用并说明原因；iOS 上「请求被控」置灰并解释平台限制。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ 远控（横屏） ============ -->
+  <section class="sec" id="g-remote">
+    <div class="sec-h"><h2>远控会话（横屏）</h2><p>M05 会话 4 种状态 · M06 触控板与键盘 · M07 会话内文件面板</p></div>
+    <div class="frames wide">
+
+      <figure class="frame" id="m05">
+        <div class="phone land">
+          <div class="p-status"><span>9:41</span><span>横屏 · 5G · 86%</span></div>
+          <div class="p-body tight" style="position:relative">
+            <div class="fauxdesk">
+              <div class="w" style="left:6%;top:14%;width:54%;height:62%"><i></i><i style="width:70%"></i><i style="width:84%"></i><i style="width:52%"></i></div>
+              <div class="w" style="left:50%;top:26%;width:42%;height:52%"><i></i><i style="width:60%"></i><i style="width:78%"></i></div>
+              <div class="ic" style="left:4%;bottom:8%"></div><div class="ic" style="left:12%;bottom:8%"></div><div class="ic" style="left:20%;bottom:8%"></div>
+            </div>
+            <div class="floattop"><span>‹</span><span class="b">书房电脑</span><span class="chip ok" style="height:18px">直连 · 局域网</span><span style="color:#D7DCE3">4.2 Mbps · 30 fps</span><span class="grow"></span><span class="chip on" style="height:18px">你正在控制</span></div>
+            <div class="floatbar"><div class="toolbar"><span>触控板</span><span>键盘</span><span>鼠标</span><span>文件</span><span>语音</span><span>画质</span><span>显示器</span><span class="on">更多</span></div></div>
+            <div class="modal" style="position:absolute;right:10px;bottom:52px;width:214px;padding:8px 10px;font-size:12px">
+              <div class="list">
+                <div class="item" style="padding:7px 2px"><span class="grow">剪贴板同步</span><span class="sw on"></span></div>
+                <div class="item" style="padding:7px 2px">仅观看</div>
+                <div class="item" style="padding:7px 2px">请求反向控制</div>
+                <div class="item" style="padding:7px 2px">交还控制</div>
+                <div class="item" style="padding:7px 2px;color:var(--bad)">结束会话</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption><span class="fig-no">M05-1</span><span class="fig-t">远控会话 · 控制中</span> 画面全屏；顶部悬浮条显示对端、连接方式、码率与控制权状态；底部工具条收全部操作，「更多」展开控制权与结束。<span class="fig-k">手势：单指移动/点击、双指缩放与滚动、长按右键。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m05b">
+        <div class="phone land">
+          <div class="p-status"><span>9:41</span><span>横屏 · 5G · 86%</span></div>
+          <div class="p-body tight" style="position:relative">
+            <div class="fauxdesk"><div class="w" style="left:10%;top:18%;width:50%;height:56%"><i></i><i style="width:70%"></i><i style="width:52%"></i></div></div>
+            <div class="dim-layer"></div>
+            <div class="modal abs" style="width:300px">
+              <div class="h4">等待对方同意…</div>
+              <div class="sm mut">书房电脑 会看到控制请求。连接方式：局域网直连</div>
+              <div class="prog"><i style="width:62%"></i></div>
+              <div class="row"><span class="btn sm">取消</span></div>
+            </div>
+          </div>
+        </div>
+        <figcaption><span class="fig-no">M05-2</span><span class="fig-t">远控会话 · 等待同意</span> 连接建立前显示步骤进度（获取会话令牌 → 选路 → 建立通道）。<span class="fig-k">超时或被拒绝时给出原因并可重试。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m05c">
+        <div class="phone land">
+          <div class="p-status"><span>9:41</span><span>横屏 · 5G · 86%</span></div>
+          <div class="p-body tight" style="position:relative">
+            <div class="fauxdesk"><div class="w" style="left:14%;top:16%;width:56%;height:60%"><i></i><i style="width:66%"></i><i style="width:48%"></i></div></div>
+            <div class="floattop"><span>‹</span><span class="b">书房电脑</span><span class="chip ok" style="height:18px">直连 · 局域网</span><span class="grow"></span><span class="chip" style="height:18px">仅观看</span></div>
+            <div class="floatbar"><div class="toolbar"><span>触控板</span><span>键盘</span><span>鼠标</span><span>文件</span><span>语音</span><span>画质</span><span>显示器</span><span>更多</span></div></div>
+            <div class="banner warn" style="position:absolute;left:50%;top:44px;transform:translateX(-50%)">当前仅观看 · 点击「更多 → 请求控制权」</div>
+          </div>
+        </div>
+        <figcaption><span class="fig-no">M05-3</span><span class="fig-t">远控会话 · 仅观看</span> 无控制权时工具条中的输入类操作置灰，提示如何申请控制权。<span class="fig-k">对端收回控制权或切换为反向控制时同样提示。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m05d">
+        <div class="phone land">
+          <div class="p-status"><span>9:41</span><span>横屏 · 5G · 86%</span></div>
+          <div class="p-body tight" style="position:relative">
+            <div class="fauxdesk"><div class="w" style="left:20%;top:20%;width:44%;height:50%"><i></i><i style="width:60%"></i></div></div>
+            <div class="dim-layer"></div>
+            <div class="modal abs" style="width:340px">
+              <div class="h4">无法直连到 客厅 Mac mini</div>
+              <div class="sm mut">已尝试：局域网 → 虚拟局域网 → IPv6 → 打洞</div>
+              <div class="grid2">
+                <div class="card flat" style="padding:8px"><div class="xs dim">NAT 类型</div><div class="sm b">对称 NAT</div></div>
+                <div class="card flat" style="padding:8px"><div class="xs dim">IPv6</div><div class="sm b">不可用</div></div>
+                <div class="card flat" style="padding:8px"><div class="xs dim">虚拟网卡</div><div class="sm b">未发现</div></div>
+                <div class="card flat" style="padding:8px"><div class="xs dim">Hub</div><div class="sm b">未配置</div></div>
+              </div>
+              <div class="sm mut">建议：部署轻 Hub 做中继兜底，或通过 Tailscale / ZeroTier 等虚拟局域网让两台设备互通。</div>
+              <div class="row wrap"><span class="btn sm pri">重试</span><span class="btn sm">网络建议</span><span class="btn sm ghost">导入邀请码</span></div>
+            </div>
+          </div>
+        </div>
+        <figcaption><span class="fig-no">M05-4</span><span class="fig-t">远控会话 · 直连失败诊断</span> 零服务器场景下的失败界面：展示已尝试的路径与网络诊断，并给出可行建议。<span class="fig-k">配置了 Hub 时这里会显示「改用 Hub 中继」按钮。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m06">
+        <div class="phone land">
+          <div class="p-status"><span>9:41</span><span>横屏 · 5G · 86%</span></div>
+          <div class="p-body tight" style="position:relative">
+            <div class="fauxdesk"><div class="w" style="left:10%;top:10%;width:50%;height:44%"><i></i><i style="width:70%"></i></div></div>
+            <div class="sheet abs" style="height:84%">
+              <div class="grab"></div>
+              <div class="sheet-h">触控板与键盘<span class="grow"></span><span class="btn sm ghost">收起</span></div>
+              <div class="row" style="flex:1;min-height:0;align-items:stretch">
+                <div class="ph" style="flex:1">触控板<br>单指移动 / 点击 · 双指滚动</div>
+                <div class="col" style="width:76px"><span class="btn sm block">左键</span><span class="btn sm block">右键</span><span class="btn sm block">中键</span></div>
+              </div>
+              <div class="row wrap" style="gap:4px"><span class="chip">Ctrl</span><span class="chip">Alt</span><span class="chip">Shift</span><span class="chip">Win</span><span class="chip">Esc</span><span class="chip">Tab</span><span class="chip">退格</span><span class="chip">回车</span></div>
+              <div class="input">输入文本，或按住说话生成草稿<span class="grow"></span><span class="chip on">语音</span></div>
+            </div>
+          </div>
+        </div>
+        <figcaption><span class="fig-no">M06</span><span class="fig-t">触控板与键盘面板</span> 覆盖在远控画面上的输入面板：触控板 + 鼠标键 + 修饰键 + 文本/语音输入。<span class="fig-k">语音草稿可在此编辑后直接输入到远程焦点。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m07">
+        <div class="phone land">
+          <div class="p-status"><span>9:41</span><span>横屏 · 5G · 86%</span></div>
+          <div class="p-body tight" style="position:relative">
+            <div class="fauxdesk"><div class="w" style="left:12%;top:12%;width:48%;height:46%"><i></i><i style="width:62%"></i></div></div>
+            <div class="sheet abs" style="height:94%">
+              <div class="grab"></div>
+              <div class="sheet-h">会话文件 · 书房电脑<span class="grow"></span><span class="btn sm">选择文件</span><span class="btn sm ghost">打开收件箱</span></div>
+              <div class="card flat">
+                <div class="row between"><span class="sm b">IMG_2048.jpg</span><span class="xs dim">3.2 MB · 发送到 书房电脑</span></div>
+                <div class="prog" style="margin-top:6px"><i style="width:62%"></i></div>
+                <div class="row between" style="margin-top:4px"><span class="xs dim">62% · 直连</span><span class="btn sm ghost">取消</span></div>
+              </div>
+              <div class="card flat"><div class="row between"><span class="sm b">report.pdf</span><span class="xs dim">12 MB · 排队中</span></div></div>
+              <div class="list">
+                <div class="item" style="padding:6px 0"><span class="dot ok"></span><div class="grow"><div class="t">notes.md</div><div class="s">已接收 · SHA-256 校验通过</div></div><span class="btn sm ghost">打开</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption><span class="fig-no">M07</span><span class="fig-t">会话内文件面板</span> 与独立文件传输共用同一个传输引擎与队列，只是入口不同。<span class="fig-k">文件夹、断点续传、限速在同一面板内；失败可重试。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ 会话与协助 ============ -->
+  <section class="sec" id="g-sessions">
+    <div class="sec-h"><h2>会话与远程支持</h2><p>M08 会话页（Tab 2） · M09 协助（2 屏）</p></div>
+    <div class="frames">
+
+      <figure class="frame" id="m08">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="t">会话</span><span class="ib"></span><span class="ib me"></span></div>
+          <div class="p-body">
+            <div class="tabs"><span class="on">进行中</span><span>协助</span><span>历史</span></div>
+            <div class="card sel">
+              <div class="row between"><div><div class="t b">书房电脑 · 远控</div><div class="s">局域网直连 · 02:14 · 你正在控制</div></div><span class="chip on">进行中</span></div>
+              <div class="row" style="margin-top:8px"><span class="btn sm pri">返回会话</span><span class="btn sm">仅观看</span><span class="btn sm danger">结束</span></div>
+            </div>
+            <div class="card">
+              <div class="row between"><div><div class="t b">客厅 Mac mini · 文件传输</div><div class="s">2 个文件 · 传输中</div></div><span class="btn sm">查看</span></div>
+            </div>
+            <div class="card flat">
+              <div class="h4">远程支持</div>
+              <div class="sm mut" style="margin-top:2px">生成协助码让对方帮你，或输入协助码帮助别人。</div>
+              <div class="row" style="margin-top:8px"><span class="btn sm pri">请求协助</span><span class="btn sm">帮助他人</span></div>
+            </div>
+            <div class="xs dim">历史</div>
+            <div class="card"><div class="list">
+              <div class="item"><div class="grow"><div class="t">书房电脑 · 远控</div><div class="s">昨天 21:10 · 12 分钟</div></div><span class="chip">已结束</span></div>
+              <div class="item"><div class="grow"><div class="t">妈妈的电脑 · 协助</div><div class="s">3 天前 · 25 分钟 · 已录制</div></div><span class="chip">已结束</span></div>
+            </div></div>
+          </div>
+          <div class="p-tabs" data-on="sess"></div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M08</span><span class="fig-t">会话页</span> 进行中会话可直接返回、切换仅观看或结束；协助入口放在会话页内。<span class="fig-k">同一设备只允许一个活跃远控会话，第二条请求显示「设备正忙」。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m09a">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="ib"></span><span class="t">远程支持</span></div>
+          <div class="p-body">
+            <div class="seg"><span class="on">请求协助</span><span>帮助他人</span></div>
+            <div class="banner warn">对方将看到并可操作你的屏幕；会话自动录制，文件仅保存在本机，可随时结束。</div>
+            <div class="card">
+              <div class="h4">权限范围</div>
+              <div class="row wrap" style="margin-top:6px"><span class="chip on">观看</span><span class="chip on">控制</span><span class="chip on">文件</span><span class="chip">语音操控</span></div>
+              <div class="kv"><span class="k">协助码有效期</span><span class="v">5 分钟</span></div>
+              <div class="kv"><span class="k">会话最长</span><span class="v">60 分钟</span></div>
+            </div>
+            <span class="btn pri block">生成协助码</span>
+            <div class="card flat ctr">
+              <div class="ph qr">二维码</div>
+              <div class="bigcode" style="margin-top:6px">4829 1315</div>
+              <div class="row" style="justify-content:center;margin-top:4px"><span class="count">04:32 后失效</span><span class="btn sm">刷新</span></div>
+              <div class="xs dim" style="margin-top:6px">等待对方加入…</div>
+            </div>
+          </div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M09-1</span><span class="fig-t">请求协助</span> 生成协助码即视为授权范围；录制默认开启并明示，不额外弹确认。<span class="fig-k">对方加入后进入协助会话；到期或手动结束即失效。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m09b">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="ib"></span><span class="t">远程支持</span></div>
+          <div class="p-body">
+            <div class="seg"><span>请求协助</span><span class="on">帮助他人</span></div>
+            <div class="sm mut ctr">输入对方给你的 8 位协助码，或扫描二维码</div>
+            <div class="code"><i>4</i><i>8</i><i>2</i><i>9</i><i>1</i><i>3</i><i>1</i><i>5</i></div>
+            <div class="card sel">
+              <div class="t b">妈妈的电脑 · Windows 10</div>
+              <div class="row wrap" style="margin-top:6px"><span class="chip on">观看</span><span class="chip on">控制</span><span class="chip on">文件</span><span class="chip warn">录制开启</span></div>
+              <div class="sm mut" style="margin-top:6px">剩余 58 分钟 · 默认无需对方二次确认</div>
+              <span class="btn sm pri block" style="margin-top:8px">加入协助</span>
+            </div>
+            <div class="ph" style="flex:1;min-height:110px">数字键盘</div>
+          </div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M09-2</span><span class="fig-t">帮助他人</span> 输入协助码后展示受助设备、授权范围与录制状态。<span class="fig-k">协助对象默认不写入信任设备，可在会话结束后选择保存。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ 任务看板 ============ -->
+  <section class="sec" id="g-tasks">
+    <div class="sec-h"><h2>Agent 任务看板</h2><p>M10 任务看板（Tab 3） · M11 任务详情</p></div>
+    <div class="frames">
+
+      <figure class="frame" id="m10">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="t">任务</span><span class="chip">2 台设备</span><span class="ib"></span><span class="ib me"></span></div>
+          <div class="p-body">
+            <div class="row wrap" style="gap:6px"><span class="chip on">全部</span><span class="chip">运行中</span><span class="chip warn">等你输入</span><span class="chip warn">需审批</span><span class="chip">已完成</span><span class="chip">失败</span></div>
+            <div class="xs dim">书房电脑</div>
+            <div class="card sel">
+              <div class="row between"><div class="row"><span class="tag">Freefall</span><span class="t b">整理下载目录并按类型归档</span></div><span class="chip on">运行中</span></div>
+              <div class="row top" style="margin-top:8px">
+                <div class="ph thumb" style="width:96px;flex:0 0 96px;min-height:46px">缩略图</div>
+                <div class="grow"><div class="sm">步骤 3/7 · 正在移动 12 个文件</div><div class="xs dim">02:31 · 2 分钟前</div></div>
+              </div>
+              <div class="row" style="margin-top:8px"><span class="btn sm pri">查看</span><span class="btn sm">停止</span><span class="grow"></span><span class="xs dim">后台模式</span></div>
+            </div>
+            <div class="card">
+              <div class="row between"><div class="row"><span class="tag">Cursor</span><span class="t b">需要确认：是否删除旧分支？</span></div><span class="chip warn">等你输入</span></div>
+              <div class="row" style="margin-top:8px"><span class="btn sm pri">查看</span><span class="btn sm ghost">忽略</span></div>
+            </div>
+            <div class="xs dim">客厅 Mac mini</div>
+            <div class="card warn">
+              <div class="row between"><div class="row"><span class="tag">Freefall</span><span class="t b">发送邮件给 3 位收件人</span></div><span class="chip warn">需审批</span></div>
+              <div class="sm mut" style="margin-top:4px">风险动作：发送 · 00:48 后自动拒绝</div>
+              <div class="row" style="margin-top:8px"><span class="btn sm pri">允许一次</span><span class="btn sm">拒绝</span><span class="btn sm ghost">查看</span></div>
+            </div>
+          </div>
+          <div class="p-tabs" data-on="task"></div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M10</span><span class="fig-t">任务看板</span> 按设备分组，状态筛选在顶部；任务卡显示来源、进展摘要、耗时与缩略图。<span class="fig-k">「查看」直接发起内嵌远控到该设备；确认/拒绝/停止只对 Freefall 任务出现。空态：暂无任务。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m11">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="ib"></span><span class="t">继续处理</span><span class="chip on">回到原窗口</span><span class="ib"></span></div>
+          <div class="p-body">
+            <div class="card flat">
+              <div class="row between"><span class="tag">Cursor · 书房电脑</span><span class="chip warn">等你输入</span></div>
+              <div class="sm mut" style="margin-top:4px">窗口：FreeLink / 配对连接设置 · 2 分钟前</div>
+            </div>
+            <div class="card">
+              <div class="xs dim">对话上下文</div>
+              <div class="sm" style="margin-top:5px">Cursor：旧 API 目前还有 2 个调用点。要保留兼容层，还是直接删除？</div>
+              <div class="xs dim" style="margin-top:7px">你上次的要求：先检查调用方，再决定是否清理。</div>
+            </div>
+            <div class="card warn">
+              <div class="row between"><span class="h4">Freefall 等待审批</span><span class="count">00:48</span></div>
+              <div class="sm" style="margin-top:3px">将发送邮件给 3 位收件人（主题：周报）</div>
+              <div class="row wrap" style="margin-top:7px"><span class="chip bad">风险：发送</span><span class="btn sm pri">允许一次</span><span class="btn sm danger">拒绝</span></div>
+              <div class="xs dim" style="margin-top:5px">动作预览：选择收件人 → 填写地址 → 点击发送</div>
+            </div>
+            <div class="row between"><span class="h4">任务进度</span><span class="chip on">步骤 3 / 7</span></div>
+            <div class="card flat">
+              <div class="row top"><div class="ph" style="width:104px;flex:0 0 104px;height:66px;min-height:0">当前窗口</div><div class="grow"><div class="sm b">正在移动 12 个文件</div><div class="xs dim">书房电脑 · 后台模式 · 刚刚更新</div><div class="row" style="margin-top:6px"><span class="btn sm">看屏幕</span><span class="btn sm">传文件</span></div></div></div>
+              <div class="tl" style="margin-top:8px">
+                <div class="tl-i done"><div class="m"><i></i><b></b></div><div class="x">打开下载目录</div></div>
+                <div class="tl-i done"><div class="m"><i></i><b></b></div><div class="x">识别 48 个文件</div></div>
+                <div class="tl-i cur"><div class="m"><i></i><b></b></div><div class="x">移动 12 个文件</div></div>
+                <div class="tl-i"><div class="m"><i></i><b></b></div><div class="x">生成汇总</div></div>
+              </div>
+            </div>
+            <div class="card sel">
+              <div class="row between"><span class="h4">回复这个任务</span><span class="chip ok">语音已就绪</span></div>
+              <div class="input filled" style="height:auto;min-height:48px;align-items:flex-start;padding:8px;margin-top:7px">保留旧接口。先跑一遍测试，把失败的用例列给我。</div>
+              <div class="row wrap" style="margin-top:7px"><span class="btn sm">按住说话</span><span class="btn sm">截图</span><span class="btn sm">附件</span><span class="grow"></span><span class="btn sm pri">发送</span></div>
+              <div class="xs dim" style="margin-top:5px">本机转写 · 仅发送文字；查看隐私与处理方式</div>
+            </div>
+            <div class="card flat"><div class="row between"><div><div class="xs dim">屏幕共享状态</div><div class="sm b">未共享 · 任务继续在电脑后台运行</div></div><span class="chip ok">可随时停止</span></div></div>
+            <div class="row"><span class="btn danger grow">停止后续动作</span><span class="btn">更多</span></div>
+          </div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M11</span><span class="fig-t">任务上下文</span> 通知直达原任务窗口；对话上下文、风险审批、进度、远控画面、语音回复与附件都在同一流程内。<span class="fig-k">语音先成为可编辑草稿；可补截图/文件，发送后任务继续后台运行；高风险操作仍明确审批。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ 语音 ============ -->
+  <section class="sec" id="g-voice">
+    <div class="sec-h"><h2>语音操控</h2><p>M12 语音页（Tab 4）</p></div>
+    <div class="frames">
+
+      <figure class="frame" id="m12">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="t">语音</span><span class="ib"></span><span class="ib me"></span></div>
+          <div class="p-body">
+            <div class="card flat">
+              <div class="row between"><div><div class="xs dim">操作发往</div><div class="t b">书房电脑 ▾</div></div><span class="chip ok">在线 · 直连</span></div>
+            </div>
+            <div class="banner ok">内置 Freefall 引擎 · 就绪 · 模型 Claude（电脑端配置）</div>
+            <div class="seg"><span>引导</span><span>演练</span><span class="on">后台</span><span>驱动</span></div>
+            <div class="ptt">按住<br>说话</div>
+            <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="xs dim ctr">松开生成草稿，确认后发送</div>
+            <div class="card sel">
+              <div class="row between"><span class="xs dim">执行草稿 · 将发往书房电脑</span><span class="chip warn">需要 AI 读屏</span></div>
+              <div class="t" style="margin-top:4px">把浏览器里打开的页面截图发给我</div>
+              <div class="xs dim" style="margin-top:5px">将发送当前屏幕截图到 Claude；音频已在本机转写。</div>
+              <div class="row" style="margin-top:8px"><span class="btn sm pri">预览任务</span><span class="btn sm">编辑</span><span class="btn sm ghost">重录</span></div>
+            </div>
+            <div class="card flat"><div class="row between"><div><div class="xs dim">处理路径</div><div class="sm b">本机语音转写 · 模型 Claude · 屏幕读取按需</div></div><span class="btn sm">详情</span></div></div>
+            <div class="row wrap" style="gap:6px"><span class="chip">截图发我</span><span class="chip">整理窗口</span><span class="chip">打开浏览器搜索…</span><span class="chip">＋</span></div>
+          </div>
+          <div class="p-tabs" data-on="voice"></div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M12</span><span class="fig-t">语音页</span> 一屏一主任务：按住说话 → 草稿 → 确认发送；执行模式默认「后台」。<span class="fig-k">引擎未就绪时顶部状态卡提示并禁用「发送并执行」；目标设备离线时同样禁用。快捷指令可增删；当前任务在「任务」Tab 查看。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ 文件 ============ -->
+  <section class="sec" id="g-files">
+    <div class="sec-h"><h2>文件互传</h2><p>M13 文件页（Tab 5）</p></div>
+    <div class="frames">
+
+      <figure class="frame" id="m13">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="t">文件</span><span class="ib"></span><span class="ib me"></span></div>
+          <div class="p-body">
+            <div class="tabs"><span>收件箱</span><span class="on">传输中</span><span>发送</span></div>
+            <div class="card flat">
+              <div class="row between"><span class="sm b">IMG_2048.jpg</span><span class="xs dim">3.2 MB → 书房电脑</span></div>
+              <div class="prog" style="margin-top:6px"><i style="width:62%"></i></div>
+              <div class="row between" style="margin-top:4px"><span class="xs dim">62% · 直连</span><span class="btn sm ghost">取消</span></div>
+            </div>
+            <div class="xs dim">收件箱 · Download/FreeLink</div>
+            <div class="card"><div class="list">
+              <div class="item"><span class="ph" style="width:34px;height:34px;min-height:0;padding:0;font-size:10px">PDF</span><div class="grow"><div class="t">report.pdf</div><div class="s">12 MB · 来自 书房电脑 · 10:21 · 已校验</div></div><span class="btn sm ghost">打开</span></div>
+              <div class="item"><span class="ph" style="width:34px;height:34px;min-height:0;padding:0;font-size:10px">JPG</span><div class="grow"><div class="t">IMG_2048.jpg</div><div class="s">3.2 MB · 来自 我的手机 · 已校验</div></div><span class="btn sm ghost">保存</span></div>
+            </div></div>
+            <div class="card flat">
+              <div class="h4">发送文件</div>
+              <div class="input" style="margin-top:6px">目标设备：书房电脑 ▾</div>
+              <div class="row" style="margin-top:6px"><span class="btn sm pri">选择文件</span><span class="btn sm">相册</span></div>
+            </div>
+          </div>
+          <div class="p-tabs" data-on="file"></div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M13</span><span class="fig-t">文件页</span> 传输中队列、收件箱与发送入口同屏；每个文件显示来源、校验状态与操作。<span class="fig-k">直连优先，失败经 Hub 中继；文件夹与断点续传走同一通道。接收策略（信任设备自动接收 / 每次询问 / 仅白名单）在设置中调整；离线接收默认拒绝。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ 审批弹窗 ============ -->
+  <section class="sec" id="g-dialogs">
+    <div class="sec-h"><h2>审批弹窗</h2><p>M14 五种请求共用同一组件：标题 + 摘要 + 权限/风险 + 倒计时 + 动作</p></div>
+    <div class="frames row" id="m14">
+      <div class="sheet" style="width:300px">
+        <div class="grab"></div>
+        <div class="sheet-h">书房电脑 请求与你配对</div>
+        <div class="sm mut">Windows 11 · 指纹 9F:2A:… · 局域网直连</div>
+        <div class="row"><span class="btn sm grow">拒绝</span><span class="btn sm pri grow">同意</span></div>
+        <div class="xs dim">M14-1 配对请求</div>
+      </div>
+      <div class="sheet" style="width:300px">
+        <div class="grab"></div>
+        <div class="sheet-h">我的手机 请求控制此设备</div>
+        <div class="row wrap"><span class="chip on">观看</span><span class="chip on">控制</span><span class="chip">文件</span></div>
+        <div class="row"><span class="btn sm">仅观看</span><span class="btn sm pri grow">允许控制</span><span class="btn sm danger">拒绝</span></div>
+        <div class="xs dim">M14-2 来控请求（Android 被控还需系统录屏弹窗）</div>
+      </div>
+      <div class="sheet" style="width:300px">
+        <div class="grab"></div>
+        <div class="sheet-h">对方请求控制权（反向控制）</div>
+        <div class="sm mut">当前你会转为仅观看，由对方控制你的设备。</div>
+        <div class="row"><span class="btn sm grow">拒绝</span><span class="btn sm pri grow">允许</span></div>
+        <div class="xs dim">M14-3 控制权请求</div>
+      </div>
+      <div class="sheet" style="width:300px">
+        <div class="grab"></div>
+        <div class="sheet-h">收到 report.pdf</div>
+        <div class="sm mut">12 MB · 来自 书房电脑 · SHA-256 校验</div>
+        <div class="row"><span class="btn sm grow">拒绝</span><span class="btn sm pri grow">保存到收件箱</span></div>
+        <div class="xs dim">M14-4 文件接收（仅「每次询问」策略下出现）</div>
+      </div>
+      <div class="sheet" style="width:300px;border-color:#EBD3A8;background:var(--warn-soft)">
+        <div class="grab"></div>
+        <div class="sheet-h">允许执行以下操作？</div>
+        <div class="sm">发送邮件给 3 位收件人（主题：周报）</div>
+        <div class="row wrap"><span class="chip bad">风险：发送</span><span class="count">00:48</span></div>
+        <div class="row wrap"><span class="btn sm danger">拒绝</span><span class="btn sm">始终允许（本次会话）</span><span class="btn sm pri">允许一次</span></div>
+        <div class="xs dim">M14-5 Freefall 风险确认 · 超时自动拒绝</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 被控与通知 ============ -->
+  <section class="sec" id="g-host">
+    <div class="sec-h"><h2>被控与通知</h2><p>M15 被控授权引导（Android） · M16 通知中心</p></div>
+    <div class="frames">
+
+      <figure class="frame" id="m15">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="ib"></span><span class="t">允许被控</span></div>
+          <div class="p-body">
+            <div class="sm mut">其他设备控制本机时需要以下权限，仅在你主动允许后生效。</div>
+            <div class="card"><div class="list">
+              <div class="item"><span class="dot warn"></span><div class="grow"><div class="t">屏幕录制</div><div class="s">系统弹窗授权 · 每次或长期</div></div><span class="btn sm">去开启</span></div>
+              <div class="item"><span class="dot warn"></span><div class="grow"><div class="t">无障碍服务</div><div class="s">注入点击与滑动</div></div><span class="btn sm">去开启</span></div>
+              <div class="item"><span class="dot ok"></span><div class="grow"><div class="t">电池优化白名单</div><div class="s">被控时不被系统杀掉</div></div><span class="chip ok">已开启</span></div>
+              <div class="item"><span class="dot"></span><div class="grow"><div class="t">允许被控</div><div class="s">关闭后任何设备都无法控制本机</div></div><span class="sw"></span></div>
+            </div></div>
+            <span class="btn pri block">完成检测</span>
+            <div class="banner">被控中会显示常驻通知「正在被 X 控制」与停止按钮。</div>
+            <p class="note">iOS：系统不支持第三方应用被远程控制，此页不提供。</p>
+          </div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M15</span><span class="fig-t">被控授权引导</span> 四步逐项检测：屏幕录制、无障碍、电池优化、允许被控开关。<span class="fig-k">机型差异（后台弹出界面 / 自启动）按检测结果追加说明；手机被控必须每次手动允许，不支持无人值守。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m16">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="ib"></span><span class="t">通知</span><span class="btn sm ghost">全部已读</span></div>
+          <div class="p-body">
+            <div class="row wrap" style="gap:6px"><span class="chip on">全部</span><span class="chip">连接</span><span class="chip">文件</span><span class="chip">任务</span><span class="chip">安全</span></div>
+            <div class="card"><div class="list">
+              <div class="item"><span class="dot warn"></span><div class="grow"><div class="t b">Freefall 请求确认：发送邮件</div><div class="s">客厅 Mac mini · 2 分钟前</div></div><span class="btn sm">处理</span></div>
+              <div class="item"><span class="dot ok"></span><div class="grow"><div class="t b">Codex 任务完成：32 通过 / 0 失败</div><div class="s">书房电脑 · 18 分钟前</div></div></div>
+              <div class="item"><span class="dot acc"></span><div class="grow"><div class="t">收到 report.pdf（12 MB）</div><div class="s">书房电脑 · 10:21 · 已校验</div></div></div>
+              <div class="item"><span class="dot"></span><div class="grow"><div class="t">我的手机 请求控制权</div><div class="s">昨天 21:02 · 已允许</div></div></div>
+              <div class="item"><span class="dot"></span><div class="grow"><div class="t">平板 已与你配对</div><div class="s">3 天前</div></div></div>
+            </div></div>
+            <p class="note">无 Hub 时只显示在线期间收到的通知，重新连接后补发；部署 Hub 后可离线排队并推送。</p>
+          </div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M16</span><span class="fig-t">通知中心</span> 按类型筛选；需要处理的事件带操作按钮直达任务或审批。<span class="fig-k">未读以圆点与加粗表示；点击即标记已读。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ 设置 ============ -->
+  <section class="sec" id="g-settings">
+    <div class="sec-h"><h2>我的 / 设置</h2><p>M17 设置首页 · M18 设置子页（2 屏）</p></div>
+    <div class="frames">
+
+      <figure class="frame" id="m17">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="ib"></span><span class="t">我的</span></div>
+          <div class="p-body">
+            <div class="card">
+              <div class="row between"><div><div class="t b">我的手机</div><div class="s mono">2F9A-77C1 · Android 14 · v0.1.0</div></div><span class="btn sm ghost">编辑</span></div>
+            </div>
+            <div class="xs dim">连接</div>
+            <div class="card"><div class="list">
+              <div class="item" style="padding:7px 0"><div class="grow"><div class="t">连接方式</div></div><span class="s">自动 · 直连优先 ›</span></div>
+              <div class="item" style="padding:7px 0"><div class="grow"><div class="t">Hub 地址</div></div><span class="s">未配置 ›</span></div>
+              <div class="item" style="padding:7px 0"><div class="grow"><div class="t">信任设备</div></div><span class="s">3 台 ›</span></div>
+            </div></div>
+            <div class="xs dim">语音</div>
+            <div class="card"><div class="list">
+              <div class="item" style="padding:7px 0"><div class="grow"><div class="t">内置引擎</div></div><span class="s">就绪 ›</span></div>
+              <div class="item" style="padding:7px 0"><div class="grow"><div class="t">模型与 Key</div></div><span class="s">Claude ›</span></div>
+              <div class="item" style="padding:7px 0"><div class="grow"><div class="t">默认执行模式</div></div><span class="s">后台 ›</span></div>
+            </div></div>
+            <div class="xs dim">更多分组</div>
+            <div class="grid2">
+              <span class="btn sm">文件</span><span class="btn sm">安全与审计</span><span class="btn sm">被控</span><span class="btn sm">通用与关于</span>
+            </div>
+          </div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M17</span><span class="fig-t">我的 / 设置</span> 高频分组（连接、语音）直接列出，其余分组收进「更多分组」入口，避免长列表。<span class="fig-k">文件：收件箱 / 自动接收；安全与审计：会话确认策略 / 审计日志 / 撤销设备；被控：被控权限；通用与关于：外观 / 语言 / 通知 / 版本与许可。危险操作二次确认。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m18a">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="ib"></span><span class="t">连接与 Hub</span></div>
+          <div class="p-body">
+            <div class="card"><div class="list">
+              <div class="item"><span class="rad on"></span><div class="grow"><div class="t">自动</div><div class="s">局域网 → 虚拟局域网 → IPv6/打洞 → Hub 中继</div></div></div>
+              <div class="item"><span class="rad"></span><div class="grow"><div class="t">仅局域网</div></div></div>
+              <div class="item"><span class="rad"></span><div class="grow"><div class="t">公网直连</div></div></div>
+              <div class="item"><span class="rad"></span><div class="grow"><div class="t">使用 Hub</div></div></div>
+            </div></div>
+            <div class="card flat">
+              <div class="h4">Hub（可选）</div>
+              <div class="input" style="margin-top:6px">https://link.example.com</div>
+              <div class="kv"><span class="k">指纹</span><span class="v mono">9F:2A:…:77</span></div>
+              <div class="row"><span class="btn sm">测试连接</span><span class="chip warn">未配置</span></div>
+            </div>
+            <div class="card">
+              <div class="h4">直连诊断</div>
+              <div class="kv"><span class="k">NAT 类型</span><span class="v">Restricted Cone</span></div>
+              <div class="kv"><span class="k">IPv6</span><span class="v">可用</span></div>
+              <div class="kv"><span class="k">虚拟网卡</span><span class="v">Tailscale · 100.88.0.4</span></div>
+              <div class="kv"><span class="k">最近连接路径</span><span class="v">局域网直连</span></div>
+              <div class="row" style="margin-top:6px"><span class="btn sm">重新检测</span></div>
+            </div>
+          </div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M18-1</span><span class="fig-t">连接与 Hub</span> 连接方式 + 可选 Hub 地址 + 直连诊断（NAT、IPv6、虚拟网卡、最近路径）；对称 NAT / CGNAT 下建议部署轻 Hub 或使用已有虚拟局域网。<span class="fig-k">诊断结果与 M05-4 的失败建议对应。</span></figcaption>
+      </figure>
+
+      <figure class="frame" id="m18b">
+        <div class="phone">
+          <div class="p-status"><span>9:41</span><span>5G · 86%</span></div>
+          <div class="p-bar"><span class="ib"></span><span class="t">语音引擎与模型</span></div>
+          <div class="p-body">
+            <div class="banner ok">内置 Freefall 引擎 · 运行中 · v0.3</div>
+            <div class="card">
+              <div class="h4">系统权限</div>
+              <div class="kv"><span class="k">屏幕录制</span><span class="v"><span class="chip ok">已开启</span></span></div>
+              <div class="kv"><span class="k">辅助功能</span><span class="v"><span class="chip ok">已开启</span></span></div>
+              <div class="kv"><span class="k">麦克风</span><span class="v"><span class="chip warn">未开启</span></span></div>
+            </div>
+            <div class="card">
+              <div class="h4">模型</div>
+              <div class="input filled" style="margin-top:6px">Anthropic · Claude ▾</div>
+              <div class="input filled" style="margin-top:6px">••••••••（系统钥匙串）</div>
+              <div class="xs dim" style="margin-top:4px">Key 只保存在本机，仅内置引擎读取，不上传。</div>
+              <div class="kv"><span class="k">语音识别</span><span class="v">系统 · 中文</span></div>
+              <div class="kv"><span class="k">默认执行模式</span><span class="v">后台</span></div>
+            </div>
+            <div class="row"><span class="btn sm">重启引擎</span><span class="btn sm">运行诊断</span></div>
+            <p class="note">使用云端模型时，界面会标明数据将发送给哪个服务商。</p>
+          </div>
+          <div class="p-home"></div>
+        </div>
+        <figcaption><span class="fig-no">M18-2</span><span class="fig-t">语音引擎与模型</span> 内置引擎状态、系统权限、模型与 Key（仅本机保存）、默认执行模式。<span class="fig-k">引擎未就绪时给出启动 / 配置 / 权限的引导与诊断入口。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<script src="sketch.js"></script>
+</body>
+</html>
