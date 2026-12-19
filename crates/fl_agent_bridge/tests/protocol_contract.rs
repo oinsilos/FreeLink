@@ -213,6 +213,45 @@ fn rejects_client_to_brain_event_at_bridge_input() {
     assert!(error.to_string().contains("direction"));
 }
 #[test]
+fn bridge_reports_handshake_timeout() {
+    let (bridge_side, _brain_side) = mem_pair();
+    let mut bridge = AgentBridge::with_transport(bridge_side);
+    bridge.start().unwrap();
+
+    assert_eq!(
+        bridge.poll(Duration::from_millis(1)),
+        Err(fl_agent_bridge::BridgeError::Timeout)
+    );
+    assert_eq!(bridge.state(), BridgeState::Starting);
+}
+
+#[test]
+fn bridge_reports_malformed_event() {
+    let (bridge_side, mut brain_side) = mem_pair();
+    let mut bridge = AgentBridge::with_transport(bridge_side);
+    bridge.start().unwrap();
+    brain_side.send_text("not-json".into()).unwrap();
+
+    assert_eq!(
+        bridge.poll(Duration::from_millis(10)),
+        Err(fl_agent_bridge::BridgeError::Protocol)
+    );
+}
+
+#[test]
+fn bridge_reports_peer_close_and_stops() {
+    let (bridge_side, mut brain_side) = mem_pair();
+    let mut bridge = AgentBridge::with_transport(bridge_side);
+    bridge.start().unwrap();
+    brain_side.close();
+
+    assert_eq!(
+        bridge.poll(Duration::from_millis(10)),
+        Err(fl_agent_bridge::BridgeError::Disconnected)
+    );
+    assert_eq!(bridge.state(), BridgeState::Stopped);
+}
+#[test]
 fn defaults_to_dry_run_and_deny() {
     let bridge = AgentBridge::default();
 

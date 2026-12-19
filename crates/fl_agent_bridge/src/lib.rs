@@ -63,6 +63,12 @@ pub enum BridgeError {
     AlreadyRunning,
     #[error("bridge is not ready")]
     NotReady,
+    #[error("bridge receive timed out")]
+    Timeout,
+    #[error("bridge received an invalid protocol event")]
+    Protocol,
+    #[error("bridge peer disconnected")]
+    Disconnected,
     #[error("bridge is stopped")]
     Stopped,
 }
@@ -261,19 +267,22 @@ impl AgentBridge {
             let Some(transport) = self.transport.as_mut() else {
                 return Err(BridgeError::NotReady);
             };
-            match transport
-                .recv(deadline)
-                .map_err(|_| BridgeError::NotReady)?
-            {
-                Some(text) => text,
-                None => {
+            match transport.recv(deadline) {
+                Err(TransportError::Timeout) => return Err(BridgeError::Timeout),
+                Err(TransportError::Closed) => {
                     self.state = BridgeState::Stopped;
-                    return Err(BridgeError::Stopped);
+                    return Err(BridgeError::Disconnected);
+                }
+                Err(TransportError::NonLoopback) => return Err(BridgeError::Disconnected),
+                Ok(Some(text)) => text,
+                Ok(None) => {
+                    self.state = BridgeState::Stopped;
+                    return Err(BridgeError::Disconnected);
                 }
             }
         };
-        let value: Value = serde_json::from_str(&text).map_err(|_| BridgeError::NotReady)?;
-        let event = decode_event(&value).map_err(|_| BridgeError::NotReady)?;
+        let value: Value = serde_json::from_str(&text).map_err(|_| BridgeError::Protocol)?;
+        let event = decode_event(&value).map_err(|_| BridgeError::Protocol)?;
         let result = self.handle(event)?;
         if let Some(outbound) = self.take_outbound() {
             let text = serde_json::to_string(&json!({
