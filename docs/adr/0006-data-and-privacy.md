@@ -1,6 +1,6 @@
 # ADR 0006：数据模型、迁移与隐私边界
 
-- 状态：schema v1、内存凭据适配器与隐私边界已验证；持久化后端和平台凭据适配器待完成
+- 状态：schema v1、内存凭据及 Windows 原生凭据适配已验证；持久化后端和 Android/Linux 凭据适配待完成
 - 日期：2026-12-19
 
 ## 决策
@@ -13,7 +13,7 @@ FreeLink 的数据层以显式 `schema_version` 开始。当前 v1 定义 `Devic
 
 ## 凭据边界
 
-`CredentialStore` 以 opaque bytes 和 key 为接口；当前仅实现 `MemoryCredentialStore`，用于测试和协议原型，不是生产秘密存储，也不写入 `Store` snapshot。缺失凭据返回显式 `NotFound`，删除返回是否实际删除。Windows Credential Manager、Android Keystore/EncryptedSharedPreferences 与 Linux Secret Service 适配器仍未实现，不能据此宣称平台密钥链支持。
+`CredentialStore` 以 opaque bytes 和 key 为接口；`MemoryCredentialStore` 仅用于测试和协议原型，不是生产秘密存储。Windows 的 `WindowsCredentialStore` 固定依赖 `keyring 3.6.3`（MIT OR Apache-2.0），直接选用原生 `WinCredential`，避免默认后端被替换为内存 mock；使用 `FreeLink/credentials/` target 前缀，按当前 Windows 用户存储，不进行应用内加密或明文文件回退。系统库错误映射成不含 key/value 的 `InvalidInput` 或 `Unavailable`；缺失返回 `NotFound`，重复删除返回 false。key 是非敏感标识，不能包含 token 或用户秘密。Android Keystore/EncryptedSharedPreferences 与 Linux Secret Service 适配器仍未实现。
 
 ## 已验证
 
@@ -23,7 +23,9 @@ FreeLink 的数据层以显式 `schema_version` 开始。当前 v1 定义 `Devic
 - 默认策略关闭原始音频和全屏截图留存。
 - `CredentialStore` 内存适配器支持 opaque bytes 的 put/get/delete、显式缺失语义和重复删除语义；凭据不会进入 Store snapshot。
 - 7 项迁移/隐私/凭据测试通过；凭据测试覆盖覆盖写入、二进制字节、值所有权及 key/实例隔离。workspace Clippy 和 Rust 全量 tests 通过。
+- Windows 本机 2 项真实 Credential Manager 测试通过：二进制、覆盖、跨实例读取、缺失、重复删除、空/NUL/超长 key 和超限 value；唯一测试条目删除后再次读取返回 NotFound，并设有析构清理。
+- Rust workspace 45 项测试、Clippy `-D warnings` 和 fmt 检查通过。Windows 测试通过 cfg 在其他平台排除，不将其视为 Linux/Android 验证。
 
 ## 未完成门槛
 
-当前 `Store` 是内存原型，不是 SQLite 持久化。当前 snapshot 测试只证明独立凭据容器的值不出现在该 snapshot 中，不证明实际磁盘、日志或平台密钥链不泄漏。仍需实现前滚 migration、真实持久化路径的秘密字段不落盘验证、缓存清理、以及 Windows Credential Manager、Android Keystore/EncryptedSharedPreferences、Linux Secret Service 的生产 `CredentialStore` 适配器和平台语义验证。
+当前 `Store` 是内存原型，不是 SQLite 持久化。当前 snapshot 测试只证明独立凭据容器的值不出现在该 snapshot 中，不证明实际磁盘、日志或平台密钥链不泄漏。仍需实现前滚 migration、真实持久化路径的秘密字段不落盘验证、缓存清理、以及 Android Keystore/EncryptedSharedPreferences、Linux Secret Service 的生产 `CredentialStore` 适配器和平台语义验证。Windows 仍需应用实际调用路径、跨进程/重启、不可访问的系统存储和多用户边界验证；当前往返仅证明本机当前用户的原生 API 语义，不是完整产品验收。

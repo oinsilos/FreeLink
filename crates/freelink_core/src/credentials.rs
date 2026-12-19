@@ -7,12 +7,63 @@ use thiserror::Error;
 pub enum CredentialError {
     #[error("credential not found")]
     NotFound,
+    #[error("invalid credential input")]
+    InvalidInput,
+    #[error("platform credential storage unavailable")]
+    Unavailable,
 }
 
 pub trait CredentialStore {
     fn put(&self, key: &str, value: &[u8]) -> Result<(), CredentialError>;
     fn get(&self, key: &str) -> Result<Vec<u8>, CredentialError>;
     fn delete(&self, key: &str) -> Result<bool, CredentialError>;
+}
+
+#[cfg(target_os = "windows")]
+pub struct WindowsCredentialStore;
+
+#[cfg(target_os = "windows")]
+fn platform_error(error: keyring::Error) -> CredentialError {
+    match error {
+        keyring::Error::NoEntry => CredentialError::NotFound,
+        keyring::Error::Invalid(..) | keyring::Error::TooLong(..) => CredentialError::InvalidInput,
+        _ => CredentialError::Unavailable,
+    }
+}
+
+#[cfg(target_os = "windows")]
+impl WindowsCredentialStore {
+    fn entry(&self, key: &str) -> Result<keyring::Entry, CredentialError> {
+        if key.is_empty() || key.contains('\0') {
+            return Err(CredentialError::InvalidInput);
+        }
+        let credential = keyring::windows::WinCredential::new_with_target(
+            Some(&format!("FreeLink/credentials/{key}")),
+            "FreeLink",
+            "local-user",
+        )
+        .map_err(platform_error)?;
+        Ok(keyring::Entry::new_with_credential(Box::new(credential)))
+    }
+}
+
+#[cfg(target_os = "windows")]
+impl CredentialStore for WindowsCredentialStore {
+    fn put(&self, key: &str, value: &[u8]) -> Result<(), CredentialError> {
+        self.entry(key)?.set_secret(value).map_err(platform_error)
+    }
+
+    fn get(&self, key: &str) -> Result<Vec<u8>, CredentialError> {
+        self.entry(key)?.get_secret().map_err(platform_error)
+    }
+
+    fn delete(&self, key: &str) -> Result<bool, CredentialError> {
+        match self.entry(key)?.delete_credential() {
+            Ok(()) => Ok(true),
+            Err(keyring::Error::NoEntry) => Ok(false),
+            Err(error) => Err(platform_error(error)),
+        }
+    }
 }
 
 #[derive(Default)]
