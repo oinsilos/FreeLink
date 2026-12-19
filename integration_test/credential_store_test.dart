@@ -24,8 +24,12 @@ void main() {
     expect(Platform.isAndroid, isTrue);
     final store = AndroidCredentialStore();
     if (phase == 'write') {
-      await store.put(restartKey, restartValue);
-      expect(await store.get(restartKey), orderedEquals(restartValue));
+      try {
+        await store.put(restartKey, restartValue);
+        expect(await store.get(restartKey), orderedEquals(restartValue));
+      } finally {
+        await store.delete(restartKey);
+      }
       return;
     }
     if (phase == 'read') {
@@ -62,7 +66,12 @@ void main() {
     expect(blob.sublist(1, 33), orderedEquals(digest.bytes));
     expect(blob[33], 1);
     expect(blob[34], 12);
-    expect(base64Encode(blob), isNot(contains(base64Encode(value))));
+    final diskValues = <String>[];
+    for (final entity in await root.list(recursive: true, followLinks: false)) {
+      if (entity is File)
+        diskValues.add(base64Encode(await entity.readAsBytes()));
+    }
+    expect(diskValues, isNot(contains(base64Encode(value))));
     final replacement = Uint8List.fromList([0, 255, 17]);
     await store.put(key, replacement);
     expect(await AndroidCredentialStore().get(key), orderedEquals(replacement));

@@ -1,5 +1,6 @@
-import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
+import 'dart:convert' show utf8;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
@@ -55,7 +56,7 @@ class AndroidCredentialStore implements CredentialStore {
       'key': identity,
       'bytes': bytes,
     });
-    if (result == null) {
+    if (result is! Uint8List) {
       throw const CredentialException(CredentialError.unavailable);
     }
     return result;
