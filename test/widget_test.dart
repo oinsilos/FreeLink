@@ -30,6 +30,6 @@ void main() {
     expect(cancelled, isTrue);
 
     await tester.pumpWidget(const MyApp());
-    expect(find.text('Flutter Demo Home Page'), findsOneWidget);
+    expect(find.text('FreeLink Core'), findsOneWidget);
   });
 }

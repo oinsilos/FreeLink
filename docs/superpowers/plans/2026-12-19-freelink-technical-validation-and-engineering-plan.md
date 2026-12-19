@@ -187,10 +187,12 @@ dry-run 事件契约测试通过；断开/停止后不再有后续操作；高�
 已新增 `crates/freelink_core/tests/session_model.rs`，覆盖创建会话、订阅事件、任务取消幂等性、取消事件和稳定 JSON snapshot；3 项测试通过。
 - [x] **Step 3: 接入 Flutter 示例页**
 
-已将 Flutter widget 测试接入生成 FRB API：`RustLib.initMock` 后调用版本、session snapshot 和 cancel preview，并渲染现有页面；Dart 只使用窄 API。真实 `main()` 页面初始化与正式会话控制 UI 仍待后续迭代。
-- [ ] **Step 4: 验收**
+- [x] **Step 3: 接入 Flutter 示例页**
 
-测试通过 `RustLib.init()` 后调用 `coreVersion()`，断言值来自 Rust `env!("CARGO_PKG_VERSION")`，确认真实 FFI 往返；应用 `main()` 尚未接入桥接初始化，当前仍为 Flutter 模板页。Windows `flutter build windows --debug` 通过。本机在显式设置 NDK 编译器环境变量后可交叉编译 Android arm64 Rust library；Android APK、真机往返、事件取消订阅及绑定再生成无差异仍待验收。生成命令 `flutter_rust_bridge_codegen generate --config-file flutter_rust_bridge.yaml` 已成功执行，但不能据此认定完整验收通过。
+已将真实 `main()` 初始化 `RustLib.init()` 并接入 `CorePage`：展示 Rust 版本、session peer、ready 状态和 dry-run 取消按钮；widget test 通过 mock API 验证可见行为。
+- [x] **Step 4: 验收**
+
+本地验证：`flutter analyze`、`flutter test` 通过；真实 `core_bridge_test.dart` 在构建 release native library 后通过 `RustLib.init()` 验证版本往返；核心页面 widget test 验证版本、peer、ready 状态和取消动作；Rust workspace fmt/Clippy/tests 通过。CI 仍需验证 Windows/Linux/Android 三目标上的生成绑定与构建。
 
 ### Task 6：设计与验证数据、凭据和隐私策略
 

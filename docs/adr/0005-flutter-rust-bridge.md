@@ -15,7 +15,7 @@ FreeLink 使用 `flutter_rust_bridge` 2.13.0。Rust core 对 Flutter 只暴露 F
 
 FRB 生成的窄 API 现在包含：`coreVersion()`、`createSessionSnapshot(peerId)`、`cancelTaskPreview()`。其中后两个函数在 Rust 内部创建会话/任务并返回稳定 snapshot 或取消结果；Dart 不接触 `SessionManager`、锁、订阅队列或 RustDesk/Freefall 类型。
 
-Flutter widget test 使用 `RustLib.initMock` 验证 Dart → 生成 API → Rust API 形状；现有 `core_bridge_test.dart` 在先构建 native library 后使用真实 `RustLib.init()` 验证 `coreVersion()`。
+真实 Flutter 页面已接入 `RustLib.init()`：`CorePage` 显示 Rust 版本、session peer 和 ready 状态，并提供 dry-run 取消按钮；widget test 使用 mock API 验证可见状态和取消调用。现有真实 bridge test 仍验证 native library 的版本往返。
 ## 已验证
 
 - FRB `2.13.0` 已在 Cargo/pubspec 和生成配置中锁定，`dart-opaque` 保持启用。
