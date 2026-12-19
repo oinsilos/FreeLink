@@ -23,9 +23,9 @@ FreeLink 的数据层以显式 `schema_version` 开始。当前 v1 定义 `Devic
 - 默认策略关闭原始音频和全屏截图留存。
 - `CredentialStore` 内存适配器支持 opaque bytes 的 put/get/delete、显式缺失语义和重复删除语义；凭据不会进入 Store snapshot。
 - 7 项迁移/隐私/凭据测试通过；凭据测试覆盖覆盖写入、二进制字节、值所有权及 key/实例隔离。workspace Clippy 和 Rust 全量 tests 通过。
-- Windows 本机 3 项真实 Credential Manager 测试通过：二进制、覆盖、跨实例读取、独立子进程读取/覆盖/删除、缺失、重复删除、空/NUL/超长 key 和超限 value；唯一测试条目删除后再次读取返回 NotFound，并设有析构清理。
-- Rust workspace 46 项测试通过（另有 1 个仅供子进程调用的 ignored helper）、Clippy `-D warnings` 和 fmt 检查通过。Windows 测试通过 cfg 在其他平台排除，不将其视为 Linux/Android 验证。
+- 已建立并验证 `DataPathObservation` 最小事实模型：覆盖 local transcription、cloud provider、screen capture、live streaming 四类路径，分别记录目的端、字段和 `planned/sent/failed` 状态；记录只保存字段名，不保存 token、原始音频、截图或屏幕文本。
+- 路径生命周期记录开始/停止时间；停止幂等，停止后拒绝迟到观测，且停止时间早于开始时间会被拒绝。该模型验证的是本地观测契约，不代表真实 Provider、采集器或网络发送已接入。
 
-## 未完成门槛
+- Rust workspace 46 项测试通过（另有 1 个仅供子进程调用的 ignored helper）、Clippy `-D warnings` 和 fmt 检查通过。Windows 测试通过 cfg 在其他平台排除，不将其视为 Linux/Android 验证。
 
 当前 `Store` 是内存原型，不是 SQLite 持久化。当前 snapshot 测试只证明独立凭据容器的值不出现在该 snapshot 中，不证明实际磁盘、日志或平台密钥链不泄漏。仍需实现前滚 migration、真实持久化路径的秘密字段不落盘验证、缓存清理、以及 Android Keystore/EncryptedSharedPreferences、Linux Secret Service 的生产 `CredentialStore` 适配器和平台语义验证。Windows 仍需应用实际调用路径、跨进程/重启、不可访问的系统存储和多用户边界验证；当前往返仅证明本机当前用户的原生 API 语义，不是完整产品验收。
