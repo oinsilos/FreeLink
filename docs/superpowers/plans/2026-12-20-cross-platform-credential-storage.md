@@ -110,7 +110,7 @@ Linux Secret Service、无服务行为与 Android/Linux/Windows 构建 workflow 
 
 - [ ] **Step 4: 全量门禁**
 
-Run `50583124856` 中 x86_64 emulator 在 `/dev/kvm` 授权后成功启动；instrumentation 的 2 项测试通过，Flutter `write` phase 通过，force-stop 成功，但 read phase 报 `Failed to start Dart Development Service`。Run `50584144955` 继续确认：`--no-dds` 后 write phase 通过；read phase 仍报 `streamListen: invalid 'streamId' parameter: integration_test.VmServiceProxyGoldenFileComparator`。Run `50585862645` 使用标准 `flutter drive` host driver 后，instrumentation 2 项及 write phase 通过，force-stop 执行，read phase 实际运行但报 `CredentialException(notFound)`。核对 Flutter 3.50.2 SDK 的 `FlutterDriverService.stop()` 确认 drive 默认结束时会卸载应用，清除应用私有数据；本次 write 调用未设置保留应用，因此该结果不能证明生产存储在单纯进程重启后丢失记录。现已仅给 write 调用加上 `--keep-app-running`，其后仍执行 adb force-stop；修正后的设备读回尚待 CI 验证，不标为通过。
+Run `50583124856` 中 x86_64 emulator 在 `/dev/kvm` 授权后成功启动；instrumentation 的 2 项测试通过，Flutter `write` phase 通过，force-stop 成功，但 read phase 报 `Failed to start Dart Development Service`。Run `50584144955` 继续确认：`--no-dds` 后 write phase 通过；read phase 仍报 `streamListen: invalid 'streamId' parameter: integration_test.VmServiceProxyGoldenFileComparator`。Run `50585862645` 使用标准 `flutter drive` host driver 后，instrumentation 2 项及 write phase 通过，force-stop 执行，read phase 实际运行但报 `CredentialException(notFound)`。核对 Flutter 3.50.2 SDK 的 `FlutterDriverService.stop()` 确认 drive 默认结束时会卸载应用，清除应用私有数据；本次 write 调用未设置保留应用，因此该结果不能证明生产存储在单纯进程重启后丢失记录。现已仅给 write 调用加上 `--keep-app-running`，其后仍执行 adb force-stop；修正提交 `51524a3` 的 CI run `50590076679` 全部 5 个 jobs 成功。Android job `156101889928` 在 API 35 x86_64 模拟器上通过 instrumentation 2 项；06:24:27 UTC write phase 通过并保留应用，随后 adb force-stop，06:24:49 UTC 新进程 read phase 通过（包含读回、密文 envelope 检查及删除）。该证据验证本模拟器上的进程终止后持久性，不涵盖设备重启、密钥丢失、备份恢复或所有 Android 设备；该次 workflow 未运行默认 crud phase；当前已补充独立 crud 调用，覆盖/重复删除的 Dart 设备级用例尚待新 CI 验证。
 
 ## Task 5：记录验收范围
 
@@ -118,11 +118,11 @@ Run `50583124856` 中 x86_64 emulator 在 `/dev/kvm` 授权后成功启动；ins
 
 - [x] **Step 1: 更新 Task 6 凭据进度**
 
-Android 实现、Linux/Windows 既有结果和 Android job 证据限制已同步到总体计划与 ADR；设备系统测试仍未验证。
+Android 实现、Linux/Windows 既有结果和 Android job 证据限制已同步到总体计划与 ADR；run `50590076679` 已验证 Android 模拟器 write/force-stop/read，默认 CRUD 设备用例仍待执行。
 
 - [ ] **Step 2: 完成差异自审**
 
-代码审阅确认 Android 通道不返回明文异常细节；Keystore key API 不提供导出，decrypt 不创建缺失 key；Dart 记录写密文 envelope，通道故障/认证失败没有明文回退；fake-channel 测试覆盖明文不落盘及错误脱敏。跨平台完整差异自审仍待完成；设备级 Keystore/重启读取仍未验证。
+代码审阅确认 Android 通道不返回明文异常细节；Keystore key API 不提供导出，decrypt 不创建缺失 key；Dart 记录写密文 envelope，通道故障/认证失败没有明文回退；fake-channel 测试覆盖明文不落盘及错误脱敏。跨平台完整差异自审仍待完成；设备级 Keystore/进程终止后读取已由 run `50590076679` 验证，完整 CRUD 设备用例仍待新 CI 验证。
 
 - [ ] **Step 3: 提交与 CI 验收**
 
