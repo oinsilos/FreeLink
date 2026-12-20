@@ -110,7 +110,7 @@ Linux Secret Service、无服务行为与 Android/Linux/Windows 构建 workflow 
 
 - [ ] **Step 4: 全量门禁**
 
-Run `50583124856` 中 x86_64 emulator 在 `/dev/kvm` 授权后成功启动；instrumentation 的 2 项测试通过，Flutter `write` phase 通过，force-stop 成功，但 read phase 报 `Failed to start Dart Development Service`。Run `50584144955` 继续确认：`--no-dds` 后 write phase 通过；read phase 仍报 `streamListen: invalid 'streamId' parameter: integration_test.VmServiceProxyGoldenFileComparator`。当前 workflow 已改用 Flutter SDK 标准 `flutter drive` host driver（独立 write/read phase），保留 force-stop；Flutter analyze 通过，设备级读回待 CI 验证。
+Run `50583124856` 中 x86_64 emulator 在 `/dev/kvm` 授权后成功启动；instrumentation 的 2 项测试通过，Flutter `write` phase 通过，force-stop 成功，但 read phase 报 `Failed to start Dart Development Service`。Run `50584144955` 继续确认：`--no-dds` 后 write phase 通过；read phase 仍报 `streamListen: invalid 'streamId' parameter: integration_test.VmServiceProxyGoldenFileComparator`。Run `50585862645` 使用标准 `flutter drive` host driver 后，instrumentation 2 项及 write phase 通过，force-stop 执行，read phase 实际运行但报 `CredentialException(notFound)`。核对 Flutter 3.50.2 SDK 的 `FlutterDriverService.stop()` 确认 drive 默认结束时会卸载应用，清除应用私有数据；本次 write 调用未设置保留应用，因此该结果不能证明生产存储在单纯进程重启后丢失记录。现已仅给 write 调用加上 `--keep-app-running`，其后仍执行 adb force-stop；修正后的设备读回尚待 CI 验证，不标为通过。
 
 ## Task 5：记录验收范围
 
