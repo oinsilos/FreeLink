@@ -110,7 +110,7 @@ Linux Secret Service、无服务行为与 Android/Linux/Windows 构建 workflow 
 
 - [ ] **Step 4: 全量门禁**
 
-CI run `50576338973` 中 Windows/Linux Rust、Windows/Linux Flutter、APK Flutter analyze/tests 通过，但 Android `flutter build apk` 在 5 分 43 秒时随 run 取消而未完成；Keystore JVM 和 emulator tests 未开始。Run `50577206326` 在 Android build 尚未开始的元数据状态时被取消。Run `50578061621` APK 构建和 Keystore JVM tests 成功；emulator 启动命令未附 `-accel off`，但报 KVM permission unavailable 并反复报告 `emulator-5554` 不存在。该次未设置 TCG 环境变量，故真实设备测试仍未执行。当前 workflow 已为 emulator action 设置 `ANDROID_I_WANT_MY_TCG=yes`，同时保留 `disable-linux-hw-accel: false`；该修订尚未由 CI 运行验证。
+Run `50579479257` 中所有非 APK jobs 通过，APK 构建与 Keystore JVM tests 通过。设置 `ANDROID_I_WANT_MY_TCG=yes` 后，runner 确认环境变量存在，但所装 Android Emulator 37.3.10 的 x86_64 AVD 仍报 `x86_64 emulation currently requires hardware acceleration!`；KVM 不可用，`emulator-5554` 未注册，最终 `Timeout waiting for emulator to boot`。instrumentation 与 write/force-stop/read 未执行。下一步将 AVD 改为 `arm64-v8a`，使用 TCG 软件仿真重新验证。
 
 ## Task 5：记录验收范围
 
