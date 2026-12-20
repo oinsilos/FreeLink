@@ -110,7 +110,7 @@ Linux Secret Service、无服务行为与 Android/Linux/Windows 构建 workflow 
 
 - [ ] **Step 4: 全量门禁**
 
-Run `50579479257` 中所有非 APK jobs 通过，APK 构建与 Keystore JVM tests 通过。设置 `ANDROID_I_WANT_MY_TCG=yes` 后，runner 确认环境变量存在，但 Android Emulator 37.3.10 的 x86_64 AVD 报 `x86_64 emulation currently requires hardware acceleration!`；KVM 不可用，最终等待 emulator 超时。Run `50581357350` 中 ARM64 构建与 JVM tests 通过，但 emulator 37.3.10 明确报 `Avd's CPU Architecture 'arm64' is not supported ... on x86_64 host`，最终同样超时。Run `50583124856` 中 x86_64 emulator 在 `/dev/kvm` 授权后成功启动；instrumentation 的 2 项测试通过，Flutter `write` phase 通过，`adb shell am force-stop` 也执行成功；`read` phase APK 构建并安装后，加载测试时报 `Failed to start Dart Development Service`。当前 workflow 对 write/read 两次 `flutter test` 添加 `--no-dds`；需重新运行确认进程重启读回完成。
+Run `50583124856` 中 x86_64 emulator 在 `/dev/kvm` 授权后成功启动；instrumentation 的 2 项测试通过，Flutter `write` phase 通过，force-stop 成功，但 read phase 报 `Failed to start Dart Development Service`。Run `50584144955` 继续确认：`--no-dds` 后 write phase 通过；read phase 仍报 `streamListen: invalid 'streamId' parameter: integration_test.VmServiceProxyGoldenFileComparator`。当前 workflow 已改用 Flutter SDK 标准 `flutter drive` host driver（独立 write/read phase），保留 force-stop；Flutter analyze 通过，设备级读回待 CI 验证。
 
 ## Task 5：记录验收范围
 

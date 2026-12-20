@@ -103,9 +103,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot
           script: |
             android/gradlew -p android :app:connectedDebugAndroidTest
-            flutter test --no-dds integration_test/credential_store_test.dart --dart-define=CREDENTIAL_TEST_PHASE=write
+            flutter drive --no-pub --driver=test_driver/credential_store_test.dart --target=integration_test/credential_store_test.dart --dart-define=CREDENTIAL_TEST_PHASE=write
             adb shell am force-stop dev.freelink.freelink
-            flutter test --no-dds integration_test/credential_store_test.dart --dart-define=CREDENTIAL_TEST_PHASE=read
+            flutter drive --no-pub --driver=test_driver/credential_store_test.dart --target=integration_test/credential_store_test.dart --dart-define=CREDENTIAL_TEST_PHASE=read
       - uses: actions/upload-artifact@v4
         with:
           name: freelink-${{ matrix.platform }}-debug
