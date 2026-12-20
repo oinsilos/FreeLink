@@ -66,7 +66,7 @@ Linux 契约测试先于适配代码提交；CI run `50517348970` 的 Ubuntu Rus
 
 - [x] **Step 4: 执行 JVM 测试**
 
-Android Keystore AES-GCM 生产 cipher、Dart `AndroidCredentialStore`、固定 MethodChannel、fake-channel 合约测试，以及 Android Keystore instrumentation 测试代码均已实现。Android JVM cipher tests 和 Flutter tests 已在 CI run `50545989150` attempt 2 通过；JVM 检查不等同真实 Keystore 验收。旧模拟器未启动（runner 日志确认无 `/dev/kvm` 权限及 adb daemon 连接失败），所以真实 Android Keystore 和进程 force-stop 后读取尚未执行。
+Android Keystore AES-GCM 生产 cipher、Dart `AndroidCredentialStore`、固定 MethodChannel、fake-channel 合约测试，以及 Android Keystore instrumentation 测试代码均已实现。Android JVM cipher tests 和 Flutter tests 已在 CI run `50545989150` attempt 2 通过；JVM 检查不等同真实 Keystore 验收。旧模拟器未启动（runner 日志确认无 `/dev/kvm` 权限及 adb daemon 连接失败），所以真实 Android Keystore 和进程 force-stop 后读取尚未执行。run `50575278225` 在 emulator step 挂起后取消；run `50576338973` 在 APK build 开始后约 5 分 43 秒被取消，JVM/emulator steps 均未开始；run `50577206326` 在 APK build step 尚无 started_at 时被取消。当前 workflow 已去掉 KVM 预检与强制加速，最新完整设备 CI 尚待运行。
 
 ## Task 3：Android Dart 存取与 MethodChannel 契约
 
@@ -106,11 +106,11 @@ Dart adapter 使用 Android 私有 `filesDir` 对应的 Flutter app-support dire
 
 - [x] **Step 3: CI 配置**
 
-Ubuntu Rust job 配置安装 `libdbus-1-dev`/`pkg-config`，运行无服务检查、隔离 D-Bus + Gnome Keyring CRUD 检查，并隔离 XDG 数据及运行目录。Flutter 的 Linux/APK jobs 同样安装主机 Rust 构建所需 D-Bus 开发库。CI run `50574350053` 的五个平台 job（Rust Windows/Linux、Flutter Windows/Linux）均通过；APK 构建及 Android Keystore JVM cipher 测试通过。紧随其后的 KVM udev 权限步骤失败，shell 日志只有 udev 规则写入后整体 exit 1，`/dev/kvm` 检查未通过；instrumentation/read-write 阶段被跳过。workflow 已删除该 udev 步骤及 `-accel on` 参数，保留 `disable-linux-hw-accel: false` 让 emulator 自行探测。修订后的 CI 尚未运行，Android 系统测试仍未完成。
+Linux Secret Service、无服务行为与 Android/Linux/Windows 构建 workflow 均已配置。CI run `50576338973` 中其他四个 matrix jobs 通过、APK 的 Flutter analyze/tests 通过；`flutter build apk` 运行约 5 分 43 秒后随 run 一起取消，未完成且没有可用运行中日志。Keystore JVM 与 emulator step 均未开始。当前证据不支持判定 APK 构建卡死或模拟器失败，需完整新运行确认。
 
 - [ ] **Step 4: 全量门禁**
 
-CI run `50574350053` 的五个平台 job（Rust Windows/Linux、Flutter Windows/Linux）均通过；APK 构建及 Android Keystore JVM cipher 测试通过。紧随其后的 KVM udev 权限步骤失败，`/dev/kvm` 检查未通过，instrumentation/read-write 阶段被跳过。当前 workflow 已移除该 udev 步骤和 `-accel on` 参数，只保留 `disable-linux-hw-accel: false` 供 emulator 自行探测；修改后仍未有 CI 证据，Android 系统凭据持久性尚未验证。
+CI run `50576338973` 中 Windows/Linux Rust、Windows/Linux Flutter、APK Flutter analyze/tests 通过，但 Android `flutter build apk` 在 5 分 43 秒时随 run 取消而未完成；Keystore JVM 和 emulator tests 未开始。Run `50577206326` 在 Android build 尚未开始的元数据状态时被取消。Run `50578061621` APK 构建和 Keystore JVM tests 成功；emulator 启动命令未附 `-accel off`，但报 KVM permission unavailable 并反复报告 `emulator-5554` 不存在。该次未设置 TCG 环境变量，故真实设备测试仍未执行。当前 workflow 已为 emulator action 设置 `ANDROID_I_WANT_MY_TCG=yes`，同时保留 `disable-linux-hw-accel: false`；该修订尚未由 CI 运行验证。
 
 ## Task 5：记录验收范围
 
