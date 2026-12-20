@@ -110,7 +110,7 @@ Linux Secret Service、无服务行为与 Android/Linux/Windows 构建 workflow 
 
 - [ ] **Step 4: 全量门禁**
 
-Run `50579479257` 中所有非 APK jobs 通过，APK 构建与 Keystore JVM tests 通过。设置 `ANDROID_I_WANT_MY_TCG=yes` 后，runner 确认环境变量存在，但所装 Android Emulator 37.3.10 的 x86_64 AVD 仍报 `x86_64 emulation currently requires hardware acceleration!`；KVM 不可用，`emulator-5554` 未注册，最终 `Timeout waiting for emulator to boot`。instrumentation 与 write/force-stop/read 未执行。下一步将 AVD 改为 `arm64-v8a`，使用 TCG 软件仿真重新验证。
+Run `50579479257` 中所有非 APK jobs 通过，APK 构建与 Keystore JVM tests 通过。设置 `ANDROID_I_WANT_MY_TCG=yes` 后，runner 确认环境变量存在，但 Android Emulator 37.3.10 的 x86_64 AVD 报 `x86_64 emulation currently requires hardware acceleration!`；KVM 不可用，最终等待 emulator 超时。Run `50581357350` 中 ARM64 构建与 JVM tests 通过，但 emulator 37.3.10 明确报 `Avd's CPU Architecture 'arm64' is not supported ... on x86_64 host`，最终同样超时。两次的 instrumentation 与 write/force-stop/read 均未执行。当前 workflow 改回 x86_64，并在 emulator action 前对 hosted runner 的 `/dev/kvm` 设置读写权限；此修订待 CI 验证。
 
 ## Task 5：记录验收范围
 

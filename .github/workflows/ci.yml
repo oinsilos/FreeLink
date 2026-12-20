@@ -89,14 +89,15 @@ jobs:
       - name: Android Keystore JVM cipher tests (pre-emulator)
         if: matrix.platform == 'apk'
         run: android/gradlew -p android :app:testDebugUnitTest
+      - name: 授予 Android emulator KVM 权限
+        if: matrix.platform == 'apk'
+        run: sudo chmod 666 /dev/kvm
       - name: Android instrumentation 与进程重启集成测试
         if: matrix.platform == 'apk'
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 35
-          arch: arm64-v8a
+          arch: x86_64
           disable-animations: true
           disable-linux-hw-accel: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot
