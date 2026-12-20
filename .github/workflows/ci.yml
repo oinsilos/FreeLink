@@ -89,16 +89,22 @@ jobs:
       - name: Android Keystore JVM cipher tests (pre-emulator)
         if: matrix.platform == 'apk'
         run: android/gradlew -p android :app:testDebugUnitTest
+      - name: 启用 Android Emulator KVM 权限
+        if: matrix.platform == 'apk'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -r /dev/kvm && test -w /dev/kvm
       - name: Android instrumentation 与进程重启集成测试
         if: matrix.platform == 'apk'
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 35
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot
+          disable-linux-hw-accel: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -accel on
           script: |
             android/gradlew -p android :app:connectedDebugAndroidTest
             flutter test integration_test/credential_store_test.dart --dart-define=CREDENTIAL_TEST_PHASE=write
