@@ -106,11 +106,11 @@ Dart adapter 使用 Android 私有 `filesDir` 对应的 Flutter app-support dire
 
 - [x] **Step 3: CI 配置**
 
-Ubuntu Rust job 配置安装 `libdbus-1-dev`/`pkg-config`，运行无服务检查、隔离 D-Bus + Gnome Keyring CRUD 检查，并隔离 XDG 数据及运行目录。Flutter 的 Linux/APK jobs 同样安装主机 Rust 构建所需 D-Bus 开发库。CI run `50545989150` attempt 2 中 Ubuntu Rust、Windows Rust、Windows Flutter、Linux Flutter jobs 均成功，APK 构建及 Android Keystore JVM cipher 测试成功。其模拟器步骤长时间未完成，旧 run 已于 2026-12-19 22:34 UTC 取消。日志确认 runner 的 `disable-linux-hw-accel: auto` 因 `/dev/kvm` 无权限启用了 disable 并附加 `-accel off`；attempt 1 报 TCG 不支持该选项，attempt 2 虽传入 TCG env 但仍报无 KVM 权限及无法连接 adb daemon。两次均未运行 instrumentation/write/force-stop/read。workflow 现改为上游推荐的 KVM udev 权限规则、设备读写断言及显式 `disable-linux-hw-accel: false`/`-accel on`，等待新 CI 实证。
+Ubuntu Rust job 配置安装 `libdbus-1-dev`/`pkg-config`，运行无服务检查、隔离 D-Bus + Gnome Keyring CRUD 检查，并隔离 XDG 数据及运行目录。Flutter 的 Linux/APK jobs 同样安装主机 Rust 构建所需 D-Bus 开发库。CI run `50574350053` 的五个平台 job（Rust Windows/Linux、Flutter Windows/Linux）均通过；APK 构建及 Android Keystore JVM cipher 测试通过。紧随其后的 KVM udev 权限步骤失败，shell 日志只有 udev 规则写入后整体 exit 1，`/dev/kvm` 检查未通过；instrumentation/read-write 阶段被跳过。workflow 已删除该 udev 步骤及 `-accel on` 参数，保留 `disable-linux-hw-accel: false` 让 emulator 自行探测。修订后的 CI 尚未运行，Android 系统测试仍未完成。
 
 - [ ] **Step 4: 全量门禁**
 
-CI run `50545989150` attempt 2 已确认 Windows/Linux Rust、Windows/Linux Flutter jobs 均通过；Android APK 构建及 Keystore JVM cipher 测试成功。模拟器步骤因 Linux runner 没有 `/dev/kvm` 访问权限而由 runner 自动追加 `-accel off`；TCG 环境变量不能修正该参数，且 adb daemon 未成功连上。旧 run 已取消。当前 workflow 已按 action README 配置 KVM udev 权限、检查 `/dev/kvm` 读写，并显式要求硬件加速；此改动仍未通过新 CI 验证，instrumentation 和 write/force-stop/read 尚未执行。因此全量门禁与 Android 设备级凭据持久性仍未验证，Task 6 不整体勾选完成。
+CI run `50574350053` 的五个平台 job（Rust Windows/Linux、Flutter Windows/Linux）均通过；APK 构建及 Android Keystore JVM cipher 测试通过。紧随其后的 KVM udev 权限步骤失败，`/dev/kvm` 检查未通过，instrumentation/read-write 阶段被跳过。当前 workflow 已移除该 udev 步骤和 `-accel on` 参数，只保留 `disable-linux-hw-accel: false` 供 emulator 自行探测；修改后仍未有 CI 证据，Android 系统凭据持久性尚未验证。
 
 ## Task 5：记录验收范围
 
